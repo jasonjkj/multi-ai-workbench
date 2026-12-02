@@ -1,0 +1,405 @@
+# 登录后冒烟已通过（map_version 2）；streaming 待补；无账号隐私入库
+schema_version: 2
+meta:
+  site_id: deepseek
+  display_name: DeepSeek
+  map_version: 2
+  collected_at: '2026-12-02'
+  collected_by: agent-smoke
+  notes: 需登录。new_chat 文案「开启新对话」class 含 _7b40dad（易变，优先文案 xpath）。textarea placeholder「给 DeepSeek 发送消息」；Enter 可发；发送钮 .ds-button--primary.ds-button--filled。助手 .ds-markdown.ds-assistant-message-main-content。发后 URL→/a/chat/s/<uuid>
+site:
+  entry_url: https://chat.deepseek.com/
+  ready:
+    css: 'textarea[placeholder*="DeepSeek"], textarea'
+    xpath: ''
+    timeout_ms: 30000
+auth:
+  mode: reuse_browser
+  cookie_file_env: DEEPSEEK_COOKIE_FILE
+  cookie_domains:
+  - .deepseek.com
+  after_inject_goto: https://chat.deepseek.com/
+  notes: Cookie/账号/昵称禁止入库；路径只放环境变量（见 .env.example）
+controls:
+  new_chat:
+    presence: required
+    label: 开启新对话
+    css: ''
+    xpath: //div[normalize-space()='开启新对话']
+    role: ''
+    name: 开启新对话
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 侧栏顶部「开启新对话」
+    verify: 进入空白会话
+  input:
+    presence: required
+    label: 输入框
+    css: 'textarea[placeholder*="DeepSeek"]'
+    xpath: //textarea[contains(@placeholder,'DeepSeek')]
+    role: textbox
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 底部 textarea
+    verify: 可键入
+    input_kind: textarea
+  send:
+    presence: required
+    label: 发送
+    css: '.ds-button--primary.ds-button--filled.ds-button--circle'
+    xpath: ''
+    role: button
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏右侧蓝圆；也可用 Enter
+    verify: 用户消息出现
+    send_by: either
+  assistant_message:
+    presence: required
+    label: 助手回复
+    css: '.ds-markdown.ds-assistant-message-main-content, .ds-message .ds-markdown'
+    xpath: //*[contains(@class,'ds-assistant-message-main-content')]
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 助手 markdown；取最后一条
+    verify: 可读
+    extract:
+      strategy: last_match
+      text_from: innerText
+      child_css: ''
+  streaming:
+    presence: optional
+    label: 生成中
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 登录后本机浏览器重采
+    verify: ''
+  stop:
+    presence: optional
+    label: 停止
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 登录后本机浏览器重采
+    verify: ''
+  model_trigger:
+    presence: absent
+    label: 无独立模型下拉（档位并入深度思考）
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏无独立模型列表；用 think_mode
+    verify: ''
+  model_option:
+    presence: absent
+    label: 无
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 无
+    verify: ''
+  think_mode:
+    presence: required
+    label: 深度思考
+    css: 'div.ds-toggle-button'
+    xpath: //div[contains(@class,'ds-toggle-button') and contains(.,'深度思考')]
+    role: button
+    name: 深度思考
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏左侧胶囊「深度思考」；aria-pressed / --selected 表示开
+    verify: aria-pressed 翻转
+  web_search:
+    presence: required
+    label: 智能搜索
+    css: 'div.ds-toggle-button'
+    xpath: //div[contains(@class,'ds-toggle-button') and contains(.,'智能搜索')]
+    role: button
+    name: 智能搜索
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏「智能搜索」联网开关；与深度思考并列
+    verify: aria-pressed 翻转
+  attach:
+    presence: optional
+    label: 上传
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 登录后本机浏览器重采
+    verify: ''
+  sidebar_toggle:
+    presence: optional
+    label: 侧栏
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 登录后本机浏览器重采
+    verify: ''
+  login:
+    presence: required
+    label: 登录
+    css: ''
+    xpath: //button[normalize-space()='登录']
+    role: ''
+    name: 登录
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 登录页主按钮；另有手机号/验证码输入
+    verify: 完成登录进入 chat
+  mode_chat:
+    presence: absent
+    label: 登录后确认
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+  mode_work:
+    presence: absent
+    label: 登录后确认
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+  voice_input:
+    presence: absent
+    label: 登录后确认
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+  project_picker:
+    presence: absent
+    label: 登录后确认
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+  skill_picker:
+    presence: absent
+    label: 登录后确认
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+
+  gen_image:
+    presence: absent
+    label: 未见独立生图入口
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 待标「AI生图/图片生成」
+    verify: ''
+    result_css: ''
+    download_css: ''
+  gen_video:
+    presence: absent
+    label: 未见独立生视频入口
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 待标「AI生视频/视频生成」
+    verify: ''
+    result_css: ''
+    download_css: ''
+  gen_music:
+    presence: absent
+    label: 未见音乐生成入口
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 待标「音乐生成」；非 TTS
+    verify: ''
+    result_css: ''
+    download_css: ''
+  gen_tts:
+    presence: optional
+    label: TTS/朗读入口
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 待标「朗读」；非音乐、非转写
+    verify: ''
+    result_css: ''
+    download_css: ''
+  regenerate:
+    presence: absent
+    label: 登录后确认
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+  copy_reply:
+    presence: absent
+    label: 登录后确认
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+flow:
+  after_open_ms: 800
+  after_type_ms: 200
+  after_send_ms: 300
+  stream_gone_quiet_ms: 1500
+  reply_timeout_ms: 120000
+auth_stop:
+  signals:
+  - css: ''
+  - xpath: ''
+  - url_contains: login
+  - url_contains: sign_in
+  - text_contains: 验证码
+  - text_contains: 使用环境异常
+  instruction: 停下请用户手动登录或过验证；禁止硬闯
+checklist:
+  entry_opens: true
+  new_chat: true
+  input: true
+  send: true
+  assistant_message: true
+  streaming: false
+  model_trigger: false
+  think_mode: true
+  web_search: true
+  gen_image: false
+  gen_video: false
+  gen_music: false
+  gen_tts: false
+  auth_stop_known: true
+  end_to_end_smoke: true

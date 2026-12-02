@@ -1,0 +1,407 @@
+# 登录冒烟已通过（map_version 2）；streaming 待补；无账号隐私入库
+schema_version: 2
+meta:
+  site_id: doubao
+  display_name: 豆包
+  map_version: 2
+  collected_at: '2026-12-02'
+  collected_by: agent-smoke
+  notes: 登录后冒烟通过：Enter/发送均可；助手消息 data-testid=receive_message；无账号信息入库
+site:
+  entry_url: https://www.doubao.com/chat/
+  ready:
+    css: '[data-testid="chat_input_input"], .tiptap.ProseMirror'
+    xpath: ''
+    timeout_ms: 20000
+auth:
+  mode: reuse_browser
+  cookie_file_env: DOUBAO_COOKIE_FILE
+  cookie_domains:
+  - .doubao.com
+  after_inject_goto: https://www.doubao.com/chat/
+  notes: Cookie/账号/昵称禁止入库；路径只放环境变量（见 .env.example）
+controls:
+  new_chat:
+    presence: required
+    label: 新对话
+    css: 'button[aria-label="新对话"]'
+    xpath: //div[@role='button' and contains(normalize-space(.), '新对话')] | //button[@aria-label='新对话']
+    role: button
+    name: 新对话
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 侧栏顶部「新对话」（⇧⌘K）；上下文隔离必用——新任务先点再提问
+    verify: 进入空白会话 / URL 变为新 chat id
+  input:
+    presence: required
+    label: 消息输入框
+    css: '[data-testid="chat_input_input"] .tiptap.ProseMirror, .tiptap.ProseMirror[contenteditable="true"]'
+    xpath: ''
+    role: textbox
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 底部输入区 tipTap
+    verify: 可键入
+    input_kind: contenteditable
+  send:
+    presence: required
+    label: 发送
+    css: ''
+    xpath: //button[normalize-space()='发送' or contains(@aria-label,'发送')]
+    role: button
+    name: 发送
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入有内容后右下角出现「发送」；也可用 Enter
+    verify: 用户气泡出现并进入会话 URL
+    send_by: either
+  assistant_message:
+    presence: required
+    label: 助手回复
+    css: '[data-testid=\"receive_message\"] [data-testid=\"message_text_content\"], [data-testid=\"receive_message\"] [data-testid=\"message_content\"]'
+    xpath: //*[@data-testid='receive_message']//*[@data-testid='message_text_content' or @data-testid='message_content']
+    role: ''
+    name: ''
+    testid: receive_message
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 消息列表内 receive_message；取最后一条
+    verify: 能读到助手文本
+    extract:
+      strategy: last_match
+      text_from: innerText
+      child_css: '[data-testid=\"message_text_content\"]'
+  streaming:
+    presence: optional
+    label: 生成中
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 冒烟时补
+    verify: 生成出现结束消失
+  stop:
+    presence: optional
+    label: 停止生成
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 冒烟时补
+    verify: 停止流式
+  model_trigger:
+    presence: optional
+    label: 模型/档位
+    css: '[data-testid="chat_input_action_model"]'
+    xpath: ''
+    role: button
+    name: 快速
+    testid: chat_input_action_model
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏「快速」
+    verify: 弹出档位列表
+  model_option:
+    presence: optional
+    label: 档位选项
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 点 model_trigger 后弹出的档位（自动化点开偶发失败，需目视复核）
+    verify: trigger 文案变化
+    match_by: visible_text
+    sample_texts:
+    - 快速
+  think_mode:
+    presence: optional
+    label: 可能并入 model 菜单
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 未见输入栏独立「思考」开关；若在「快速」菜单内再升为 required
+    verify: ''
+  web_search:
+    presence: absent
+    label: 未见独立联网开关
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏未见；侧栏「搜索」是搜对话；技能/插件可能另有联网能力
+    verify: ''
+  attach:
+    presence: optional
+    label: 上传
+    css: '[data-testid="upload_file_button"]'
+    xpath: ''
+    role: ''
+    name: ''
+    testid: upload_file_button
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏左侧上传
+    verify: 出文件菜单
+  sidebar_toggle:
+    presence: optional
+    label: 侧栏
+    css: '[data-testid="siderbar_closed_status_btn"]'
+    xpath: ''
+    role: ''
+    name: 显示侧栏
+    testid: siderbar_closed_status_btn
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 顶栏侧栏按钮（testid 官方拼写 siderbar）
+    verify: 侧栏显隐
+  login:
+    presence: optional
+    label: 登录
+    css: '[data-testid="to_login_button"]'
+    xpath: //button[@data-testid='to_login_button' or normalize-space()='登录']
+    role: button
+    name: 登录
+    testid: to_login_button
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 未登录时顶栏登录；已登录则侧栏底部为用户菜单（勿记录昵称）
+    verify: 进入登录或显示已登录态
+  mode_chat:
+    presence: optional
+    label: 对话模式
+    css: ''
+    xpath: //button[@data-active='true' and normalize-space()='对话'] | //button[normalize-space()='对话'
+      and contains(@class,'group')]
+    role: button
+    name: 对话
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 首页中部「对话」页签
+    verify: 对话主界面
+  mode_work:
+    presence: optional
+    label: 工作模式
+    css: ''
+    xpath: //button[normalize-space()='工作']
+    role: button
+    name: 工作
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 首页中部「工作」
+    verify: 工作界面
+  voice_input:
+    presence: absent
+    label: 语音（未登录探测未稳定命中）
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+  project_picker:
+    presence: optional
+    label: 项目
+    css: button[aria-label="项目"]
+    xpath: ''
+    role: ''
+    name: 项目
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏项目
+    verify: 打开项目菜单
+  skill_picker:
+    presence: optional
+    label: 技能
+    css: '[data-testid="skill_bar_button_more"]'
+    xpath: ''
+    role: ''
+    name: 技能
+    testid: skill_bar_button_more
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏技能/更多
+    verify: 打开技能面板
+
+  gen_image:
+    presence: required
+    label: 图片生成
+    css: '[data-testid="skill_bar_button_3"]'
+    xpath: //*[@data-testid='skill_bar_button_3' or normalize-space()='图片生成']
+    role: button
+    name: 图片生成
+    testid: skill_bar_button_3
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏技能条「图片生成」；进入后可见「模型 Seedream …」
+    verify: 进入生图态 / 出现 Seedream
+    result_css: 'img[src*="rc_gen_image"], img[src*="byteimg.com"][src*="rc_gen_image"]'
+    download_css: ''   # 冒烟未见独立下载钮；可从 result img src 存到 artifacts/
+  gen_video:
+    presence: required
+    label: 视频生成
+    css: '[data-testid="skill_bar_button_17"]'
+    xpath: //*[@data-testid='skill_bar_button_17' or normalize-space()='视频生成']
+    role: button
+    name: 视频生成
+    testid: skill_bar_button_17
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏技能条「视频生成」
+    verify: 进入生视频态
+    result_css: ''
+    download_css: ''
+  gen_music:
+    presence: required
+    label: 音乐生成
+    css: '[data-testid="skill_bar_button_9"]'
+    xpath: //*[@data-testid='skill_bar_button_9' or normalize-space()='音乐生成']
+    role: button
+    name: 音乐生成
+    testid: skill_bar_button_9
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏技能条「音乐生成」
+    verify: 进入音乐生成态
+    result_css: ''
+    download_css: ''
+  gen_tts:
+    presence: required
+    label: 朗读
+    css: '[data-testid="audio_play_button"]'
+    xpath: //*[@data-testid='audio_play_button' or @aria-label='朗读']
+    role: button
+    name: 朗读
+    testid: audio_play_button
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 助手气泡旁「朗读」；顶栏另有 chat_header_auto_tts_button 自动播报
+    verify: 开始朗读
+    result_css: ''
+    download_css: ''
+  regenerate:
+    presence: optional
+    label: 重新生成
+    css: '[data-testid=\"message_action_regenerate\"]'
+    xpath: ''
+    role: button
+    name: ''
+    testid: message_action_regenerate
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 助手消息操作栏
+    verify: 再次生成
+  copy_reply:
+    presence: optional
+    label: 复制回复
+    css: '[data-testid=\"message_action_copy\"]'
+    xpath: ''
+    role: button
+    name: ''
+    testid: message_action_copy
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 助手消息操作栏复制
+    verify: 点击无报错
+flow:
+  after_open_ms: 800
+  after_type_ms: 200
+  after_send_ms: 300
+  stream_gone_quiet_ms: 1500
+  reply_timeout_ms: 120000
+auth_stop:
+  signals:
+  - css: ''
+  - xpath: ''
+  - url_contains: login
+  - url_contains: sign_in
+  - text_contains: 验证码
+  - text_contains: 使用环境异常
+  instruction: 停下请用户手动登录或过验证；禁止硬闯
+checklist:
+  entry_opens: true
+  new_chat: true
+  input: true
+  send: true
+  assistant_message: true
+  streaming: false
+  model_trigger: true
+  gen_image: true
+  gen_video: true
+  gen_music: true
+  gen_tts: true
+  auth_stop_known: true
+  end_to_end_smoke: true

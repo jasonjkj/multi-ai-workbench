@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ai-阅读 · 工作台</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <div class="page">
+      <div class="atmosphere" aria-hidden="true"></div>
+      <main class="shell">
+        <section class="composer" aria-label="输入区">
+          <div class="brand-row">
+            <p class="brand">ai-阅读</p>
+            <p class="brand-sub">本机多站工作台 · 不嵌官方页</p>
+          </div>
+          <label class="prompt-label" for="prompt">提示词</label>
+          <textarea id="prompt" class="prompt" rows="3" placeholder="描述你想生成或提问的内容"></textarea>
+          <div class="composer-meta">
+            <div id="modes" class="mode-switch" role="group" aria-label="模式"></div>
+            <div id="sites" class="sites" role="group" aria-label="站点"></div>
+          </div>
+          <div class="composer-actions">
+            <p class="path-hint">落盘 <code id="output-path">…</code></p>
+            <div class="action-btns">
+              <button type="button" class="btn ghost" id="btn-refresh">刷新产物</button>
+              <button type="button" class="btn primary" id="btn-run" disabled title="二期：对接 media-gen-run">
+                发起 run（即将）
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <section class="gallery" aria-label="产物瀑布流">
+          <div class="gallery-top">
+            <h1 class="section-title">产物</h1>
+            <span id="sync" class="pulse" hidden>同步中</span>
+          </div>
+          <p id="error" class="error" hidden></p>
+          <div id="run-rail" class="run-rail" role="list"></div>
+          <div id="masonry-root"></div>
+        </section>
+      </main>
+    </div>
+    <script type="module" src="/app.js"></script>
+  </body>
+</html>

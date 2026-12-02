@@ -1,0 +1,412 @@
+# 未登录冒烟已通过（map_version 2）；streaming 待补；无账号隐私入库
+schema_version: 2
+meta:
+  site_id: wenxin
+  display_name: 百度文心
+  map_version: 2
+  collected_at: '2026-12-02'
+  collected_by: agent-smoke
+  notes: 未登录可提问；登录后同。new_chat=aside-new-dialog-box；发送 #ci-submit-button-ai；Enter 也可。助手 .chat-search-answer-generate。mode=对话/任务（非大模型列表）。未见独立思考/联网开关。发后 URL→/search/<id>?enter_type=chat_url
+site:
+  entry_url: https://wenxin.baidu.com/
+  ready:
+    css: '#chat-textarea'
+    xpath: ''
+    timeout_ms: 20000
+auth:
+  mode: reuse_browser
+  cookie_file_env: WENXIN_COOKIE_FILE
+  cookie_domains:
+  - .baidu.com
+  after_inject_goto: https://wenxin.baidu.com/
+  notes: Cookie/账号/昵称禁止入库；路径只放环境变量（见 .env.example）
+controls:
+  new_chat:
+    presence: required
+    label: 新对话
+    css: '[data-testid="aside-new-dialog-box"], .new-dialog-container'
+    xpath: //*[@data-testid='aside-new-dialog-box' or contains(@class,'new-dialog-container')]
+    role: ''
+    name: 新对话
+    testid: aside-new-dialog-box
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 侧栏「新对话」；上下文隔离必用
+    verify: 回到首页空白或新会话
+  input:
+    presence: required
+    label: 输入框
+    css: '#chat-textarea'
+    xpath: //*[@id='chat-textarea']
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 主 textarea
+    verify: 可键入
+    input_kind: textarea
+  send:
+    presence: required
+    label: 发送
+    css: '#ci-submit-button-ai'
+    xpath: //*[@id='ci-submit-button-ai']
+    role: button
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 有文后输入栏右侧蓝圆上箭头；也可 Enter
+    verify: URL 进入 /search/…
+    send_by: either
+  assistant_message:
+    presence: required
+    label: 助手回复
+    css: '.chat-search-answer-generate, .conversation-flow-answer-container .answer-box'
+    xpath: //*[contains(@class,'chat-search-answer-generate')] | //*[contains(@class,'conversation-flow-answer-container')]//*[contains(@class,'answer-box')]
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 回答区；取最后一条（容器可能含推荐追问，优先 .chat-search-answer-generate）
+    verify: 可读数字/正文
+    extract:
+      strategy: last_match
+      text_from: innerText
+      child_css: ''
+  streaming:
+    presence: optional
+    label: 生成中
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 冒烟补
+    verify: ''
+  stop:
+    presence: optional
+    label: 停止
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 冒烟补
+    verify: ''
+  model_trigger:
+    presence: required
+    label: 对话/任务模式
+    css: '[data-testid="chat-mode-selector"]'
+    xpath: ''
+    role: ''
+    name: 对话
+    testid: chat-mode-selector
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏「对话」胶囊；打开后为对话/任务（非大模型名列表）
+    verify: 打开 ci-input-mode-panel
+  model_option:
+    presence: required
+    label: 模式项
+    css: .ci-input-mode-item
+    xpath: //*[contains(@class,'ci-input-mode-item')]
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 面板内「对话」「任务」
+    verify: 选中态变化
+    match_by: visible_text
+    sample_texts:
+    - 对话
+    - 任务
+  think_mode:
+    presence: absent
+    label: 未见独立思考开关
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 登录后输入栏/更多技能仍未见「深度思考」类开关
+    verify: ''
+  web_search:
+    presence: absent
+    label: 未见独立联网开关
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 登录后未见；顶栏「综合/图片…」是结果筛，不是提问联网开关
+    verify: ''
+  attach:
+    presence: optional
+    label: 附件
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入区附近工具，登录后补
+    verify: ''
+  sidebar_toggle:
+    presence: absent
+    label: 未登录未稳定
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+  login:
+    presence: optional
+    label: 登录
+    css: ''
+    xpath: //*[contains(normalize-space(.),'登录同步历史对话') or normalize-space()='登录']
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 侧栏「登录同步历史对话」或顶栏登录
+    verify: 登录
+  mode_chat:
+    presence: optional
+    label: 对话页签
+    css: ''
+    xpath: //button[@role='tab' and normalize-space()='对话']
+    role: tab
+    name: 对话
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 中部对话/任务
+    verify: 对话
+  mode_work:
+    presence: optional
+    label: 任务页签
+    css: ''
+    xpath: //button[@role='tab' and normalize-space()='任务']
+    role: tab
+    name: 任务
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 任务
+    verify: 任务
+  voice_input:
+    presence: optional
+    label: 语音
+    css: .ci-voice, .ci-smart-mic
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏右侧麦克风区域
+    verify: ''
+  project_picker:
+    presence: absent
+    label: 未见
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+  skill_picker:
+    presence: optional
+    label: 更多
+    css: .more-dropdown-trigger
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏更多
+    verify: ''
+
+  gen_image:
+    presence: required
+    label: 图片生成
+    css: '.ci-panel'
+    xpath: //*[contains(@class,'ci-panel') and normalize-space()='图片生成']
+    role: ''
+    name: 图片生成
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: >-
+      输入栏工具条 .ci-panel「图片生成」（文案在 .capsule-text）。
+      进入后芯片「图片生成」高亮，有比例/风格/推荐词；编辑器 #ci-editor（常带「帮我画 …」模板）。
+      发送 #ci-submit-button-ai（有文后 class 含 ci-submit-button-ai-active）。
+    verify: 出现比例/风格或 #ci-editor 生图模板
+    result_css: 'img[class*="image-visible"], .chat-search-answer-generate img[src*="gips"][src*="fm=3086"], img[src*="baidu.com/it/"][src*="fm=3086"]'
+    download_css: ''   # 冒烟未见独立下载钮；从回答区 result img src 拉到 artifacts/（常带水印参数 wm=）
+  gen_video:
+    presence: absent
+    label: 未见生视频技能（顶栏「视频」是结果筛）
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 无
+    verify: ''
+    result_css: ''
+    download_css: ''
+  gen_music:
+    presence: required
+    label: 音乐生成
+    css: ''
+    xpath: //*[normalize-space()='音乐生成']
+    role: ''
+    name: 音乐生成
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏「更多」展开后「音乐生成」
+    verify: 进入音乐生成态
+    result_css: ''
+    download_css: ''
+  gen_tts:
+    presence: optional
+    label: 语音播报（对话后）
+    css: ''
+    xpath: //*[@data-testid='menu-btn-broadcast' or @aria-label='语音播报' or normalize-space()='语音播报']
+    role: ''
+    name: 语音播报
+    testid: menu-btn-broadcast
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 回答菜单；先前冒烟见过 menu-btn-broadcast
+    verify: 播报
+    result_css: ''
+    download_css: ''
+  regenerate:
+    presence: absent
+    label: 需对话后
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+  copy_reply:
+    presence: optional
+    label: 复制
+    css: '[data-testid="menu-btn-copy"]'
+    xpath: ''
+    role: ''
+    name: ''
+    testid: menu-btn-copy
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 回答下方菜单复制
+    verify: ''
+flow:
+  after_open_ms: 800
+  after_type_ms: 200
+  after_send_ms: 300
+  stream_gone_quiet_ms: 1500
+  reply_timeout_ms: 120000
+auth_stop:
+  signals:
+  - css: ''
+  - xpath: ''
+  - url_contains: login
+  - url_contains: sign_in
+  - text_contains: 验证码
+  - text_contains: 使用环境异常
+  instruction: 停下请用户手动登录或过验证；禁止硬闯
+checklist:
+  entry_opens: true
+  new_chat: true
+  input: true
+  send: true
+  assistant_message: true
+  streaming: false
+  model_trigger: true
+  think_mode: false
+  web_search: false
+  gen_image: true
+  gen_video: false
+  gen_music: true
+  gen_tts: false
+  auth_stop_known: true
+  end_to_end_smoke: true

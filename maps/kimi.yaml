@@ -1,0 +1,412 @@
+# 登录后冒烟已通过（map_version 2）；streaming 待补；无账号隐私入库
+schema_version: 2
+meta:
+  site_id: kimi
+  display_name: Kimi
+  map_version: 2
+  collected_at: '2026-12-02'
+  collected_by: agent-smoke
+  notes: 发送需登录。new_chat→URL 带 chat_enter_method=new_chat。助手 .segment-assistant .markdown。发送优先 Enter；有文后有上箭头。模型 data-testid=model-select-trigger。
+site:
+  entry_url: https://www.kimi.com/
+  ready:
+    css: '[data-testid="chat-editor"], .chat-input-editor'
+    xpath: ''
+    timeout_ms: 20000
+auth:
+  mode: reuse_browser
+  cookie_file_env: KIMI_COOKIE_FILE
+  cookie_domains:
+  - .kimi.com
+  after_inject_goto: https://www.kimi.com/
+  notes: Cookie/账号/昵称禁止入库；路径只放环境变量（见 .env.example）
+controls:
+  new_chat:
+    presence: required
+    label: 新建会话
+    css: '[data-testid="sidebar-new-chat"]'
+    xpath: //a[@data-testid='sidebar-new-chat' or @aria-label='新建会话']
+    role: ''
+    name: 新建会话
+    testid: sidebar-new-chat
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 侧栏新建会话；可先展开侧栏
+    verify: 新会话
+  input:
+    presence: required
+    label: 输入框
+    css: .chat-input-editor[contenteditable='true']
+    xpath: ''
+    role: textbox
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 主编辑器
+    verify: 可键入
+    input_kind: contenteditable
+  send:
+    presence: required
+    label: 发送
+    css: 'button[aria-label="发送"], button[data-testid="send-button"]'
+    xpath: //button[@aria-label='发送' or @data-testid='send-button']
+    role: button
+    name: 发送
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 有文后输入框右侧上箭头；未登录点发送会出登录墙（auth_stop）
+    verify: 用户消息出现或弹出登录
+    send_by: either
+  assistant_message:
+    presence: required
+    label: 助手回复
+    css: '.segment-assistant .markdown, .chat-content-item-assistant .markdown'
+    xpath: //*[contains(@class,'segment-assistant') or contains(@class,'chat-content-item-assistant')]//*[contains(@class,'markdown')]
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 助手气泡 markdown；取最后一条
+    verify: 读最后一条
+    extract:
+      strategy: last_match
+      text_from: innerText
+      child_css: ''
+  streaming:
+    presence: optional
+    label: 生成中
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 冒烟补
+    verify: ''
+  stop:
+    presence: optional
+    label: 停止
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 冒烟补
+    verify: ''
+  model_trigger:
+    presence: required
+    label: 模型选择
+    css: '[data-testid="model-select-trigger"]'
+    xpath: ''
+    role: ''
+    name: ''
+    testid: model-select-trigger
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏「快速/标准」等当前模型
+    verify: 打开菜单
+  model_option:
+    presence: required
+    label: 模型选项
+    css: '[data-testid="model-option"]'
+    xpath: ''
+    role: menuitemradio
+    name: ''
+    testid: model-option
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 菜单内 model-option
+    verify: 当前模型文案变化
+    match_by: visible_text
+    sample_texts:
+    - 快速
+    - K3.1 Pro
+    - K2.8 Preview
+  think_mode:
+    presence: required
+    label: 思考强度
+    css: '[data-testid="model-effort-item"]'
+    xpath: ''
+    role: menuitem
+    name: 思考强度
+    testid: model-effort-item
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 先开 model_trigger，再点「思考强度」（样例：标准）
+    verify: 强度文案变化
+  web_search:
+    presence: absent
+    label: 未见独立联网开关
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站输入栏未见独立联网/搜索开关
+    verify: ''
+  attach:
+    presence: optional
+    label: 上传/工具
+    css: '[data-testid="toolkit-trigger-btn"]'
+    xpath: ''
+    role: ''
+    name: 上传文件 / 查看更多工具
+    testid: toolkit-trigger-btn
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏 +
+    verify: 打开工具
+  sidebar_toggle:
+    presence: optional
+    label: 侧栏
+    css: '[data-testid="sidebar-edge-toggle"]'
+    xpath: ''
+    role: ''
+    name: 展开导航
+    testid: sidebar-edge-toggle
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 顶栏侧栏
+    verify: 显隐
+  login:
+    presence: optional
+    label: 登录
+    css: button.login-button, button.km-button.login-button
+    xpath: //button[contains(@class,'login-button') or normalize-space()='登录']
+    role: ''
+    name: 登录
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 顶栏登录
+    verify: 登录流程
+  mode_chat:
+    presence: absent
+    label: 无独立对话/工作页签
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+  mode_work:
+    presence: absent
+    label: 无独立工作页签
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+  voice_input:
+    presence: optional
+    label: 语音
+    css: button[aria-label="语音输入"]
+    xpath: ''
+    role: ''
+    name: 语音输入
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 麦克风
+    verify: 进语音态
+  project_picker:
+    presence: optional
+    label: 选择项目
+    css: '[data-testid="project-selector-trigger"]'
+    xpath: ''
+    role: ''
+    name: ''
+    testid: project-selector-trigger
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏下选择项目
+    verify: 打开项目
+  skill_picker:
+    presence: optional
+    label: 插件
+    css: '[data-testid="plugin-entry-trigger"]'
+    xpath: ''
+    role: ''
+    name: 插件
+    testid: plugin-entry-trigger
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 插件入口
+    verify: 打开插件
+
+  gen_image:
+    presence: absent
+    label: 未见独立生图入口
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 待标「AI生图/图片生成」
+    verify: ''
+    result_css: ''
+    download_css: ''
+  gen_video:
+    presence: absent
+    label: 未见独立生视频入口
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 待标「AI生视频/视频生成」
+    verify: ''
+    result_css: ''
+    download_css: ''
+  gen_music:
+    presence: absent
+    label: 未见音乐生成入口
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 待标「音乐生成」；非 TTS
+    verify: ''
+    result_css: ''
+    download_css: ''
+  gen_tts:
+    presence: optional
+    label: TTS/朗读入口
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 待标「朗读」；非音乐、非转写
+    verify: ''
+    result_css: ''
+    download_css: ''
+  regenerate:
+    presence: absent
+    label: 需对话后
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+  copy_reply:
+    presence: absent
+    label: 需对话后
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
+flow:
+  after_open_ms: 800
+  after_type_ms: 200
+  after_send_ms: 300
+  stream_gone_quiet_ms: 1500
+  reply_timeout_ms: 120000
+auth_stop:
+  signals:
+  - css: ''
+  - xpath: ''
+  - url_contains: login
+  - url_contains: sign_in
+  - text_contains: 微信扫码登录
+  - text_contains: 手机号码登录
+  - text_contains: 验证码
+  - text_contains: 使用环境异常
+  instruction: 停下请用户手动登录或过验证；禁止硬闯
+checklist:
+  entry_opens: true
+  new_chat: true
+  input: true
+  send: true
+  assistant_message: true
+  streaming: false
+  model_trigger: true
+  think_mode: true
+  web_search: false
+  gen_image: false
+  gen_video: false
+  gen_music: false
+  gen_tts: false
+  auth_stop_known: true
+  end_to_end_smoke: true

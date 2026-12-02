@@ -1,0 +1,14 @@
+.env
+.env.local
+*.cookies
+*.cookies.txt
+secrets/**
+!secrets/.gitignore
+# 媒体产物由 artifacts/.gitignore 管；此处再挡一层
+artifacts/**
+!artifacts/.gitignore
+!artifacts/_inbox/
+!artifacts/_inbox/.gitkeep
+web/node_modules/
+web/dist/
+

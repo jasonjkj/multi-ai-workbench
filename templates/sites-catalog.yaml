@@ -1,0 +1,95 @@
+# 国内免翻墙 · 首批收集站点目录（可增行，勿改 site_id）
+# 标定产物：maps/<site_id>.yaml
+# 范围：官方网页聊天；不做第三方套壳站
+
+schema_version: 1
+region: cn-no-vpn
+updated: "2026-12-02"
+
+# priority: P0 先标 · P1 次批 · P2 有空再标
+sites:
+  - site_id: doubao
+    display_name: 豆包
+    entry_url: "https://www.doubao.com/chat/"
+    vendor: 字节
+    priority: P0
+    login: optional              # 未登录可进首页；完整能力常需登录
+    notes: "对话/工作页签；输入旁「快速」档位；新对话"
+
+  - site_id: kimi
+    display_name: Kimi
+    entry_url: "https://www.kimi.com/"
+    vendor: 月之暗面
+    priority: P0
+    login: optional
+    notes: "新建会话；快速/进阶；发送钮明显；插件/项目"
+
+  - site_id: qianwen
+    display_name: 千问
+    entry_url: "https://www.qianwen.com/"
+    vendor: 阿里
+    priority: P0
+    login: optional
+    notes: "原通义；顶栏模型；快速；技能条多；日常/工作"
+
+  - site_id: deepseek
+    display_name: DeepSeek
+    entry_url: "https://chat.deepseek.com/"
+    vendor: DeepSeek
+    priority: P0
+    login: required
+    notes: "常跳转 sign_in；自动化环境可能「使用环境异常」—须本机已登录浏览器或 Cookie"
+
+  - site_id: yuanbao
+    display_name: 腾讯元宝
+    entry_url: "https://yuanbao.tencent.com/"
+    vendor: 腾讯
+    priority: P0
+    login: required
+    notes: "微信/QQ/手机登录；未登录不能提问"
+
+  - site_id: wenxin
+    display_name: 百度文心
+    entry_url: "https://wenxin.baidu.com/"
+    vendor: 百度
+    priority: P0
+    login: optional
+    notes: "原 yiyan/chat.baidu 已迁此；百度账号"
+
+  - site_id: chatglm
+    display_name: 智谱清言
+    entry_url: "https://chatglm.cn/"
+    vendor: 智谱
+    priority: P1
+    login: optional
+    notes: "清言网页"
+
+  - site_id: spark
+    display_name: 讯飞星火
+    entry_url: "https://xinghuo.xfyun.cn/"
+    vendor: 科大讯飞
+    priority: P1
+    login: optional
+    notes: "入口以官网当前跳转为准"
+
+  - site_id: hailuo
+    display_name: 海螺AI
+    entry_url: "https://hailuoai.com/"
+    vendor: MiniMax
+    priority: P2
+    login: optional
+    notes: "MiniMax 消费端"
+
+  - site_id: yunbaobao
+    display_name: 百度AI搜索/对话相关
+    entry_url: "https://chat.baidu.com/"
+    vendor: 百度
+    priority: P2
+    login: optional
+    notes: "多会 302 到 wenxin；若仍独立则另标，否则合并进 wenxin"
+
+# 明确不做（本目录）
+exclude:
+  - "ChatGPT / Claude / Gemini 等需翻墙或国际站"
+  - "第三方聚合套壳（非官方）"
+  - "仅 App、无稳定网页对话的产品"

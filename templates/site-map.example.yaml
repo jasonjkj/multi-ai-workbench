@@ -1,0 +1,396 @@
+# 站点地图收集表（模板）· schema 2
+# Key 写死：只填定位，禁止自创 controls 名。没有的控件 presence: absent。
+# 复制为 maps/<site_id>.yaml。勿写密码 / Cookie。
+# AI 可用截图辅助找控件，再写回本表；落点优先 css/xpath，坐标仅兜底并记 viewport。
+#
+# 定位优先级：testid / css → xpath → role+name → fallback_coords
+
+schema_version: 2
+
+meta:
+  site_id: example-chat
+  display_name: "示例聊天站"
+  map_version: 1
+  collected_at: "2026-12-02"
+  collected_by: ""
+  notes: ""
+
+site:
+  entry_url: "https://example.com/chat/"
+  ready:
+    css: ""
+    xpath: ""
+    timeout_ms: 20000
+
+# 登录 / Cookie（隐私：正文与真实路径一律不进 YAML / 不进 git）
+# mode:
+#   reuse_browser  — 用本机已登录浏览器会话（推荐，无密钥落盘）
+#   manual_login   — 停下等人登录
+#   cookie_file    — 只从环境变量读文件路径，再注入
+# 环境变量见仓根 .env.example → 本地 .env（已 gitignore）
+auth:
+  mode: reuse_browser
+  cookie_file_env: "SITE_MAP_COOKIE_FILE"   # 或分站 DOUBAO_COOKIE_FILE 等；禁止写绝对路径进本文件
+  cookie_domains: []                        # 仅域名后缀，如 [".doubao.com"]；不含密钥
+  after_inject_goto: ""
+  notes: "Cookie 正文/账号/昵称禁止入库；路径只放环境变量"
+
+# ---------------------------------------------------------------------------
+# controls：key 写死（见 templates/sites-catalog.yaml + Skill）
+# presence: required | optional | absent
+# 禁止自创 key；没有的标 absent，定位留空
+# ---------------------------------------------------------------------------
+
+controls:
+
+  # ===== P0 对话闭环（四站共性）=====
+
+  new_chat:
+    presence: required                 # 硬要求：不可 absent；上下文隔离靠它
+    label: "新建对话 / 新建会话"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "侧栏或顶栏「新对话」「新建会话」；新任务必须先点再提问"
+    verify: "点击后进入空白会话 / 无旧消息"
+
+  input:
+    presence: required
+    label: "消息输入框"
+    css: ""
+    xpath: ""
+    role: "textbox"
+    name: ""
+    testid: ""
+    input_kind: ""                 # textarea | input | contenteditable
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "主输入区"
+    verify: "可键入文字"
+
+  send:
+    presence: required
+    label: "发送"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    send_by: ""                    # click | enter | either
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "输入框旁发送；或仅 Enter"
+    verify: "用户气泡出现"
+
+  assistant_message:
+    presence: required
+    label: "助手回复（取最后一条）"
+    css: ""
+    xpath: ""
+    role: ""
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "对话区助手气泡"
+    verify: "能读完整可见文本"
+    extract:
+      strategy: last_match         # last_match | all_then_last
+      text_from: "innerText"
+      child_css: ""
+
+  streaming:
+    presence: optional
+    label: "生成中标记"
+    css: ""
+    xpath: ""
+    role: ""
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "停止钮 / 加载动画 /「正在生成」"
+    verify: "生成时出现，结束后消失"
+
+  stop:
+    presence: optional
+    label: "停止生成"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "生成中的停止按钮"
+    verify: "点击后停止流式"
+
+  # ===== P1 模型 / 模式（豆包·Kimi·千问·DeepSeek 均有类似物）=====
+
+  model_trigger:
+    presence: optional
+    label: "打开模型或档位选择"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "输入框旁或顶栏当前模型名 /「快速」等"
+    verify: "点击后弹出模型或档位列表"
+
+  # 列表项不写死具体模型名：apply 时用 match_text 点选
+  model_option:
+    presence: optional
+    label: "模型/档位列表中的选项"
+    css: ""
+    xpath: ""
+    role: "option"
+    name: ""
+    testid: ""
+    match_by: visible_text         # visible_text | aria_name
+    sample_texts: []               # 收集时记下本站可见选项文案样例，如 ["快速","深度思考"]
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "model_trigger 打开后的列表项"
+    verify: "点某选项后 trigger 文案变化"
+
+  think_mode:
+    presence: optional
+    label: "思考 / 深度研究（若与模型选择分离）"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "「思考」「深度思考」「研究」等独立开关"
+    verify: "切换后状态可见变化（pressed/选中）"
+    # 与 model_trigger 重复则 presence: absent，只标定一处
+
+  web_search:
+    presence: optional
+    label: "联网 / 智能搜索 / 搜索"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "输入栏旁「联网」「搜索」「智能搜索」等独立开关（非附件）"
+    verify: "切换后状态可见变化（pressed/选中）"
+    # 与 think_mode 或 model 合并展示的站：仍尽量单独标定；无法分离则 notes 说明
+
+  # ===== P1 附件 / 侧栏 / 登录 =====
+
+  attach:
+    presence: optional
+    label: "上传 / 添加附件（+）"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "输入框左侧 +"
+    verify: "点击后出现文件选择或菜单"
+
+  sidebar_toggle:
+    presence: optional
+    label: "展开/收起侧栏"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "顶栏侧栏图标"
+    verify: "侧栏显隐变化"
+
+  login:
+    presence: optional
+    label: "登录按钮"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: "登录"
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "顶栏「登录」"
+    verify: "点击进入登录流程（收集时只定位，不代登）"
+
+  # ===== P2 产品形态（有则标，无则 absent）=====
+
+  mode_chat:
+    presence: optional
+    label: "对话 / 日常 模式页签"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "豆包「对话」、千问「日常」等"
+    verify: "切到问答主界面"
+
+  mode_work:
+    presence: optional
+    label: "工作 / 任务 模式页签"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "豆包「工作」、千问「工作」等"
+    verify: "切到工作/任务界面"
+
+  voice_input:
+    presence: optional
+    label: "语音输入"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "麦克风图标"
+    verify: "点击进入语音态（可不测权限）"
+
+  project_picker:
+    presence: optional
+    label: "项目选择"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "「项目」「选择项目」"
+    verify: "打开项目列表"
+
+  skill_picker:
+    presence: optional
+    label: "技能 / 插件 / 能力入口"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "技能、插件、更多能力"
+    verify: "打开技能或插件面板"
+
+  # ===== P2 媒体生成（音乐≠TTS；录音转写另计，勿塞进 gen_tts）=====
+  # 标定入口按钮；进技能后的 prompt 可复用 input/send，除非站内有独立编辑器再写 result/download
+
+  gen_image:
+    presence: optional
+    label: "生图入口"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "「AI生图」「图片生成」等"
+    verify: "进入生图态或打开生图面板"
+    result_css: ""                 # 预览图容器（可选）
+    download_css: ""               # 下载/保存按钮（可选）
+
+  gen_video:
+    presence: optional
+    label: "生视频入口"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "「AI生视频」「视频生成」等"
+    verify: "进入生视频态"
+    result_css: ""
+    download_css: ""
+
+  gen_music:
+    presence: optional
+    label: "音乐生成入口"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "「音乐生成」「作曲」等；不是朗读"
+    verify: "进入音乐生成态"
+    result_css: ""
+    download_css: ""
+
+  gen_tts:
+    presence: optional
+    label: "TTS / 朗读 / 语音合成入口"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "「朗读」「语音合成」；禁止把录音转写标进来"
+    verify: "进入 TTS 或可触发朗读"
+    result_css: ""
+    download_css: ""
+
+  regenerate:
+    presence: optional
+    label: "重新生成"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "助手气泡旁重新生成"
+    verify: "再次生成回复"
+
+  copy_reply:
+    presence: optional
+    label: "复制回复"
+    css: ""
+    xpath: ""
+    role: "button"
+    name: ""
+    testid: ""
+    fallback_coords: { x: null, y: null, viewport: "" }
+    how_to_find: "助手气泡旁复制"
+    verify: "点击无报错即可"
+
+flow:
+  after_open_ms: 500
+  after_type_ms: 200
+  after_send_ms: 300
+  stream_gone_quiet_ms: 1500
+  reply_timeout_ms: 120000
+
+auth_stop:
+  signals:
+    - css: ""
+    - xpath: ""
+    - url_contains: "login"
+    - url_contains: "sign_in"
+    - text_contains: "验证码"
+    - text_contains: "使用环境异常"
+  instruction: "停下请用户手动登录或过验证；禁止硬闯"
+
+checklist:
+  entry_opens: false
+  new_chat: false
+  input: false
+  send: false
+  assistant_message: false
+  streaming: false
+  model_trigger: false
+  think_mode: false
+  web_search: false
+  gen_image: false
+  gen_video: false
+  gen_music: false
+  gen_tts: false
+  auth_stop_known: false
+  end_to_end_smoke: false

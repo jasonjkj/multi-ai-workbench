@@ -1,0 +1,67 @@
+# 媒体跑任务 · 仓内默认。本机绝对路径请写到 media-run.local.yaml（已 gitignore）。
+# 模板说明见 templates/media-run.config.example.yaml
+schema_version: 1
+
+run:
+  run_id: ""
+  prompt: "东亚美女肖像写真，自然光，写实风格，上半身，微笑，高清"
+  kinds:
+    - image
+  sites:
+    - doubao
+    - qianwen
+    - yuanbao
+    - wenxin
+  new_chat_before_each: true
+  timeout_ms:
+    image: 180000
+    video: 600000
+    music: 300000
+    tts: 120000
+
+output:
+  # 改这里指定落盘根目录（相对仓根或绝对路径）
+  dir: artifacts
+  dir_env: MEDIA_GEN_DOWNLOAD_DIR
+  layout: "{run_id}/{site_id}/{kind}_{nn}{ext}"
+  inbox: "{dir}/_inbox"
+  write_manifest: true
+
+flow:
+  - step: new_chat
+    map_key: new_chat
+  - step: open_skill
+    map_key: gen_image
+  - step: fill_prompt
+    map_key: input
+  - step: send
+    map_key: send
+  - step: wait_result
+    map_field: result_css
+  - step: collect
+    prefer:
+      - download_attr
+      - download_css
+      - result_src
+
+# 单站补充：language=给 Agent 的操作/文案约束（默认不拼进输入框）
+# prompt_wrap=可选，用 {{prompt}} 引用全局 run.prompt；只改一站不影响其它站
+sites_override:
+  qianwen:
+    language: |
+      中文提交。须先进入 AI生图（常先点「更多」）。
+      Slate 输入走真实编辑器状态，勿只改 DOM。
+    # prompt_wrap: "{{prompt}}"
+    notes: "open_skill：更多 → AI生图；collect：workspace-zb-cdn"
+  wenxin:
+    language: |
+      中文。入口「图片生成」；可用「帮我画 …」口吻，但语义以全局 prompt 为准。
+    notes: "入口 .ci-panel；#ci-editor；#ci-submit-button-ai"
+  yuanbao:
+    language: |
+      中文。占位「描述你想生成的图片」；Enter 发送。
+    notes: "collect：img[data-download-url] 原图"
+  doubao:
+    language: |
+      中文。技能条「图片生成」/ Seedream。
+    notes: "collect：img[src*=rc_gen_image]"

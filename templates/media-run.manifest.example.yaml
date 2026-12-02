@@ -1,0 +1,26 @@
+# 复制到 artifacts/<run_id>/manifest.yaml；勿写入 Cookie/账号
+schema_version: 1
+run_id: "2026-12-02T193000Z"
+prompt: "一只橘猫坐在窗台上看雨"
+kinds:
+  - image
+sites:
+  - doubao
+  - qianwen
+created_at: "2026-12-02T19:30:00+08:00"
+# 实际根目录以合并后的 config.output.dir 为准；此处仅记录解析结果
+output_dir: artifacts
+download_dir_env: MEDIA_GEN_DOWNLOAD_DIR
+results:
+  - site_id: doubao
+    kind: image
+    status: success   # success | failed | skipped | pending
+    path: doubao/image_01.png
+    elapsed_ms: 0
+    notes: ""
+  - site_id: qianwen
+    kind: image
+    status: pending
+    path: ""
+    elapsed_ms: 0
+    notes: ""

@@ -1,0 +1,82 @@
+# 媒体跑任务配置（动态）。复制为：
+#   config/media-run.yaml          # 仓内默认（可提交相对路径）
+#   config/media-run.local.yaml    # 本机覆盖（gitignore；可写绝对路径）
+#
+# 分层（不要把 xpath 写进本文件）：
+#   maps/<site_id>.yaml  → 控件 css/xpath/result_css（标定）
+#   本 config            → 跑谁、提示词、落盘位置、步骤顺序
+#   .env                 → Cookie 路径；output.dir 未写时的 MEDIA_GEN_DOWNLOAD_DIR
+#
+# 落盘优先级（高→低）：
+#   1) 当条对话口头指定路径
+#   2) config/media-run.local.yaml → output.dir
+#   3) config/media-run.yaml → output.dir
+#   4) output.dir_env / .env MEDIA_GEN_DOWNLOAD_DIR
+#   5) 默认 <仓根>/artifacts
+
+schema_version: 1
+
+run:
+  # 留空则运行时用 UTC：YYYY-MM-DDTHHMMSSZ
+  run_id: ""
+  prompt: "东亚美女肖像写真，自然光，写实风格，上半身，微笑，高清"
+  kinds:
+    - image          # image | video | music | tts（禁止混用）
+  sites:
+    - doubao
+    - qianwen
+    - yuanbao
+    - wenxin
+  new_chat_before_each: true
+  timeout_ms:
+    image: 180000
+    video: 600000
+    music: 300000
+    tts: 120000
+
+# ===== 用户最关心：放到哪 =====
+output:
+  # 相对仓根 或 绝对路径。改这一处即可指定落盘根目录。
+  dir: artifacts
+  # dir 为空时读环境变量名（默认 MEDIA_GEN_DOWNLOAD_DIR）
+  dir_env: MEDIA_GEN_DOWNLOAD_DIR
+  # 最终文件：{dir}/{layout}
+  layout: "{run_id}/{site_id}/{kind}_{nn}{ext}"
+  # 浏览器「另存为」临时落点（有 download_css 时）；再挪到 layout
+  inbox: "{dir}/_inbox"
+  # 写完是否更新 artifacts/<run_id>/manifest.yaml
+  write_manifest: true
+
+# 标准步骤（AI 按序执行；具体 xpath 从 maps 读）
+# open_skill 的 value = maps 里 gen_* key
+flow:
+  - step: new_chat
+    map_key: new_chat
+  - step: open_skill
+    map_key: gen_image       # 随 kinds 切换：image→gen_image …
+  - step: fill_prompt
+    map_key: input
+    notes: "按站 how_to_find；Slate/TipTap 须真实编辑器状态，勿只改 DOM"
+  - step: send
+    map_key: send
+  - step: wait_result
+    map_field: result_css    # 读 maps.<site>.gen_*.result_css
+  - step: collect
+    prefer:
+      - download_attr        # 如 img[data-download-url]
+      - download_css         # 点下载钮 → inbox → 挪到 layout
+      - result_src           # 页面可见 img/video/audio src（非抓包接口）
+
+# 单站可选覆盖（只写差异；语言指令放这里，禁止写进 maps）
+# final_prompt = prompt_wrap 替换 {{prompt}}；无 wrap 则用 run.prompt
+# language = 给 Agent 的站内约束，默认不拼进输入框
+sites_override:
+  # qianwen:
+  #   language: |
+  #     中文。先「更多」再「AI生图」。
+  #   prompt_wrap: "{{prompt}}"
+  #   notes: "操作备忘；非 xpath"
+  # wenxin:
+  #   prompt_wrap: "帮我画 {{prompt}}"
+  #   output:
+  #     dir: /Users/you/Pictures/wenxin-runs   # 绝对路径请放 local
