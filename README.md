@@ -6,6 +6,17 @@
 - 运行时不塞进 Skill：安装包（`scripts/`、`sites/`、`web/`…）与运行时（默认 `~/.multi-ai-workbench`）分离，由 `scripts/lib/paths.mjs` 统一解析。
 - 失败可分诊：执行器写 `failure.json`，`maw failure <run_id>` 生成工单交给 `site-doctor`。
 
+## 能力现状（先看这里）
+
+| 能力 | 状态 | 入口 |
+|------|------|------|
+| 单站 / 多站问答 | ✅ 机械执行器可用 | `maw ask --site ...` / `--sites ...` |
+| 失败分诊 | ✅ 工单可用 | `maw failure <run_id>` + `site-doctor` Skill |
+| 媒体生成（生图 / 视频 / 音乐 / TTS） | ⚠️ **机械执行器尚未接入** | 仅 `media-gen-run` / `multi-site-image` Skill 流程，由宿主 Agent + 浏览器手按流程执行 |
+| 看板 | ✅ 只读 | `maw web`：展示已落盘的问答 / 媒体 / 工单，不发起 run |
+
+**媒体为什么还没做成机械执行器**：按计划先做 Phase 1「单站问答」并把失败契约固化（`failure.json → maw failure → site-doctor`）；媒体每站还多出 `open_skill → 结果节点 → 下载/原图提取 → 截图兜底` 等分支，且规则是「未产出文件不得报成功」，复杂度和风险都高于问答，所以排在问答之后。当前**没有 `maw media` 命令**，执行器里也没有写死的站点分支；生图能力以 `maw sites --capability image` 和 `maw preflight` 的站点包标定为准。
+
 ## 前置条件
 
 1. Node ≥ 18，npm 可用（当前验证：Node 23 / npm 11）。
@@ -43,7 +54,7 @@
 | `maw preflight --site <id> [--json]` | 单站前置检查：站点包、browser-use、Chrome、连接、登录要求。 |
 | `maw failure <run_id> [--json]` | 打印失败工单：`error_class` / `step` / `selector` / 截图 / DOM / 修复建议。 |
 | `maw sites [--capability ask\|image\|video\|music\|tts] [--json]` | 列出站点包与能力。 |
-| `maw web` | 看板（媒体瀑布流 + 问答/工单历史），只读，无需构建。 |
+| `maw web` | 看板（媒体瀑布流 + 问答/工单历史），只读，无需构建；**不发起 run，也不做媒体生成**。 |
 | `maw paths [--json]` | 输出安装包 / 运行时路径。 |
 
 也可用 `npm run web` 或 `node scripts/ask.mjs ...` 直接调用。
