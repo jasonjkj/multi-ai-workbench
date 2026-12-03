@@ -1,9 +1,9 @@
 #!/usr/bin/env node
 import fs from 'node:fs'
 import path from 'node:path'
-import { spawnSync } from 'node:child_process'
 import yaml from 'js-yaml'
 import { resolvePaths } from './lib/paths.mjs'
+import { nodeOk, browserUseDoctor } from './lib/syscheck.mjs'
 
 function parseArgs(argv) {
   const out = { site: null, json: false, help: false }
@@ -15,29 +15,6 @@ function parseArgs(argv) {
     else throw new Error(`unknown arg: ${arg}`)
   }
   return out
-}
-
-function nodeOk() {
-  const major = Number(String(process.version).replace(/^v/, '').split('.')[0])
-  return { ok: major >= 18, detail: process.version }
-}
-
-function browserUseDoctor() {
-  const which = spawnSync('which', ['browser-use'], { encoding: 'utf8' })
-  const installed = which.status === 0 && String(which.stdout || '').trim()
-  if (!installed) {
-    return { installed: false, chrome: false, daemon: false, connections: 0, raw: '' }
-  }
-  const run = spawnSync('browser-use', ['--doctor'], { encoding: 'utf8', timeout: 20000 })
-  const raw = `${run.stdout || ''}\n${run.stderr || ''}`
-  const conn = raw.match(/active browser connections\s*[—-]\s*(\d+)/i)
-  return {
-    installed: true,
-    chrome: /\[ok\s*\]\s*chrome running/i.test(raw),
-    daemon: /\[ok\s*\]\s*daemon alive/i.test(raw),
-    connections: conn ? Number(conn[1]) : 0,
-    raw: raw.trim(),
-  }
 }
 
 function loadCatalogLogin(paths, siteId) {

@@ -5,6 +5,8 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import yaml from 'js-yaml'
 import { resolvePaths } from '../scripts/lib/paths.mjs'
+import { loadEnvFiles } from '../scripts/lib/env.mjs'
+import { listAsks, getAsk, evidencePath } from './lib/asks.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const PUBLIC = path.join(__dirname, 'public')
@@ -287,6 +289,16 @@ async function handleApi(res, url, outputDir, cfg, paths) {
     sendJson(res, 200, { runs: await listRuns(outputDir) })
     return true
   }
+  if (url.pathname === '/api/asks') {
+    sendJson(res, 200, { asks: listAsks(paths) })
+    return true
+  }
+  if (url.pathname.startsWith('/api/asks/')) {
+    const runId = decodeURIComponent(url.pathname.slice('/api/asks/'.length))
+    const detail = getAsk(paths, runId)
+    sendJson(res, detail.found ? 200 : 404, detail)
+    return true
+  }
   return false
 }
 
@@ -312,6 +324,35 @@ async function handleMedia(res, url, outputDir) {
   return true
 }
 
+async function handleAskEvidence(res, url, paths) {
+  if (!url.pathname.startsWith('/ask-evidence/')) return false
+  const rest = decodeURIComponent(url.pathname.slice('/ask-evidence/'.length))
+  const slash = rest.indexOf('/')
+  if (slash <= 0) {
+    sendJson(res, 404, { error: 'not found' })
+    return true
+  }
+  const runId = rest.slice(0, slash)
+  const file = rest.slice(slash + 1)
+  const abs = evidencePath(paths, runId, file)
+  if (!abs) {
+    sendJson(res, 404, { error: 'not found' })
+    return true
+  }
+  try {
+    const st = await fsp.stat(abs)
+    res.writeHead(200, {
+      'Content-Type': contentType(abs),
+      'Cache-Control': 'private, max-age=60',
+      'Content-Length': st.size,
+    })
+    fs.createReadStream(abs).pipe(res)
+  } catch (e) {
+    sendJson(res, 404, { error: 'not found' })
+  }
+  return true
+}
+
 async function handlePublic(res, url) {
   let rel = url.pathname === '/' ? '/index.html' : url.pathname
   if (rel.includes('..')) {
@@ -331,6 +372,7 @@ async function handlePublic(res, url) {
 
 async function main() {
   const paths = resolvePaths()
+  loadEnvFiles(paths)
   const cfg = await loadConfig(paths)
   const outputDir = resolveOutputDir(cfg, paths)
   await fsp.mkdir(outputDir, { recursive: true })
@@ -343,6 +385,7 @@ async function main() {
         sendJson(res, 404, { error: 'api not found' })
         return
       }
+      if (await handleAskEvidence(res, url, paths)) return
       if (await handleMedia(res, url, outputDir)) return
       if (await handlePublic(res, url)) return
       sendJson(res, 404, { error: 'not found' })

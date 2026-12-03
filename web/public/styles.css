@@ -65,6 +65,7 @@ body {
 }
 
 .composer,
+.asks,
 .gallery {
   background: var(--panel);
   border: 1px solid var(--line);
@@ -386,6 +387,121 @@ body {
 .muted {
   color: var(--ink-soft);
   font-size: 0.9rem;
+}
+
+.asks {
+  padding: 1.25rem 1.35rem 1.75rem;
+  animation: rise 0.7s ease both;
+}
+
+.ask-rail {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.ask-detail {
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.6);
+  padding: 1rem 1.1rem;
+}
+
+.ask-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.4rem;
+}
+
+.ask-head h2 {
+  margin: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.95rem;
+  font-weight: 600;
+}
+
+.ask-tags {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.82rem;
+}
+
+.ask-prompt {
+  margin: 0.2rem 0 0.8rem;
+  color: var(--ink-soft);
+  font-size: 0.9rem;
+}
+
+.ask-failure {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.8rem 0.9rem;
+  margin: 0.4rem 0 0.9rem;
+  border-left: 3px solid var(--accent);
+  background: rgba(184, 92, 56, 0.08);
+  border-radius: 0 12px 12px 0;
+}
+
+.ask-failure p {
+  margin: 0;
+  font-size: 0.85rem;
+  word-break: break-word;
+}
+
+.ask-failure .k {
+  display: inline-block;
+  min-width: 6.5rem;
+  color: var(--accent-deep);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.78rem;
+}
+
+.ask-shot {
+  max-width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--line);
+  margin-top: 0.3rem;
+}
+
+.ask-detail pre {
+  margin: 0;
+  padding: 0.8rem 0.9rem;
+  border-radius: 12px;
+  background: rgba(28, 36, 32, 0.06);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 0.8rem;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  word-break: break-word;
+  overflow-x: auto;
+}
+
+.ask-detail details {
+  margin-top: 0.4rem;
+}
+
+.ask-detail summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--accent-deep);
+}
+
+.status.ok {
+  color: var(--ok);
+}
+
+.status.failed {
+  color: var(--accent-deep);
+}
+
+.status.unknown {
+  color: var(--ink-soft);
 }
 
 @keyframes rise {

@@ -3,6 +3,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import yaml from 'js-yaml'
 import { resolvePaths } from './lib/paths.mjs'
+import { loadEnvFiles } from './lib/env.mjs'
 import { runBrowserJob } from './lib/browser-hand.mjs'
 
 const EXIT_OK = 0
@@ -329,6 +330,7 @@ async function main() {
   }
 
   const paths = resolvePaths()
+  loadEnvFiles(paths)
   const outcomes = []
   for (const site of sites) {
     outcomes.push(await askOne({ site, prompt: args.prompt, paths }))

@@ -19,6 +19,12 @@ case "$CMD" in
   ask)
     exec node "$ROOT/scripts/ask.mjs" "$@"
     ;;
+  bootstrap)
+    exec node "$ROOT/scripts/bootstrap.mjs" "$@"
+    ;;
+  failure)
+    exec node "$ROOT/scripts/failure.mjs" "$@"
+    ;;
   web)
     exec node "$ROOT/web/server.mjs" "$@"
     ;;
@@ -31,9 +37,11 @@ case "$CMD" in
                     列出站点包与能力
   preflight         前置检查：--site <id> [--json]
   ask               机械问答执行器：--site <id> --prompt "..." [--json]
+  failure <run_id>  打印失败工单分诊摘要（给 site-doctor）[--json]
   web               看板（读站点包能力 + 产物）
   paths [--json]    输出安装包 / 运行时路径
-  bootstrap         环境检查与初始化（Phase 2 接入）
+  bootstrap [--check] [--force] [--home <dir>]
+                    环境检查 + 初始化运行时（默认 ~/.multi-ai-workbench）
 EOF
     ;;
   *)

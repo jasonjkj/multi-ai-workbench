@@ -1,7 +1,10 @@
 const state = {
   meta: null,
   runs: [],
+  asks: [],
   activeDir: null,
+  activeRunId: null,
+  askDetail: null,
   mode: 'image',
   selectedSites: [],
 }
@@ -187,13 +190,108 @@ function defaultSelectedSites(meta) {
   return preferred.filter((id) => siteSupported(id, state.mode).ok)
 }
 
+function statusBadge(status) {
+  const cls = status === 'ok' ? 'ok' : status === 'failed' ? 'failed' : 'unknown'
+  return `<span class="status ${cls}">${escapeHtml(status)}</span>`
+}
+
+function renderAskRail() {
+  const rail = $('ask-rail')
+  rail.innerHTML = ''
+  if (!state.asks.length) {
+    rail.innerHTML = '<p class="empty-rail">还没有问答记录。跑一次 maw ask 后会出现在这里。</p>'
+    return
+  }
+  for (const ask of state.asks) {
+    const btn = document.createElement('button')
+    btn.type = 'button'
+    btn.className = ask.run_id === state.activeRunId ? 'run-pill on' : 'run-pill'
+    btn.setAttribute('role', 'listitem')
+    btn.innerHTML = `<span class="run-id">${escapeHtml(ask.run_id)}</span><span class="run-count">${escapeHtml(ask.site || '')} · ${escapeHtml(ask.status)}</span>`
+    btn.addEventListener('click', () => {
+      state.activeRunId = ask.run_id
+      renderAskRail()
+      void loadAskDetail(ask.run_id)
+    })
+    rail.appendChild(btn)
+  }
+}
+
+function renderAskDetail() {
+  const box = $('ask-detail')
+  const detail = state.askDetail
+  if (!detail) {
+    box.innerHTML = '<p class="empty">选择一次问答，查看答案或失败工单</p>'
+    return
+  }
+  if (!detail.found) {
+    box.innerHTML = `<p class="empty">未找到 run：${escapeHtml(detail.run_id || '')}</p>`
+    return
+  }
+
+  const f = detail.failure
+  const parts = []
+  parts.push(
+    `<div class="ask-head"><h2>${escapeHtml(detail.run_id)}</h2><div class="ask-tags"><span class="site">${escapeHtml(detail.site || '-')}</span>${statusBadge(detail.status)}${detail.meta?.map_version != null ? `<span class="muted">map v${escapeHtml(detail.meta.map_version)}</span>` : ''}</div></div>`,
+  )
+  if (detail.meta?.prompt) parts.push(`<p class="ask-prompt">${escapeHtml(detail.meta.prompt)}</p>`)
+
+  if (f) {
+    const rows = [
+      ['error_class', f.error_class],
+      ['step', f.step],
+      ['hint', f.hint],
+      ['selector', f.selector],
+    ].filter(([, value]) => value)
+    parts.push('<div class="ask-failure">')
+    for (const [key, value] of rows) {
+      parts.push(`<p><span class="k">${escapeHtml(key)}</span>${escapeHtml(value)}</p>`)
+    }
+    if (detail.screenshot_file) {
+      const url = `/ask-evidence/${encodeURIComponent(detail.run_id)}/${encodeURIComponent(detail.screenshot_file)}`
+      parts.push(
+        `<a href="${url}" target="_blank" rel="noreferrer"><img class="ask-shot" src="${url}" alt="失败截图" loading="lazy" /></a>`,
+      )
+    }
+    if (f.dom_excerpt) {
+      parts.push(`<details><summary>DOM 摘要</summary><pre>${escapeHtml(f.dom_excerpt)}</pre></details>`)
+    }
+    parts.push('</div>')
+  }
+
+  if (detail.answer) parts.push(`<pre class="ask-answer">${escapeHtml(detail.answer)}</pre>`)
+  else if (detail.status === 'ok') parts.push('<p class="muted">（答案正文缺失）</p>')
+
+  box.innerHTML = parts.join('')
+}
+
+async function loadAskDetail(runId) {
+  $('asks-sync').hidden = false
+  $('asks-error').hidden = true
+  try {
+    const detail = await fetchJson(`/api/asks/${encodeURIComponent(runId)}`)
+    state.askDetail = detail
+    renderAskDetail()
+  } catch (e) {
+    $('asks-error').hidden = false
+    $('asks-error').textContent = e.message || String(e)
+  } finally {
+    $('asks-sync').hidden = true
+  }
+}
+
 async function reload() {
   $('sync').hidden = false
   $('error').hidden = true
   try {
-    const [meta, data] = await Promise.all([fetchJson('/api/meta'), fetchJson('/api/runs')])
+    const [meta, data, askData] = await Promise.all([
+      fetchJson('/api/meta'),
+      fetchJson('/api/runs'),
+      fetchJson('/api/asks'),
+    ])
     state.meta = meta
     state.runs = data.runs || []
+    state.asks = askData.asks || []
     $('output-path').textContent = meta.output_dir_display || meta.output_dir
     if (!$('prompt').value) $('prompt').value = meta.prompt_default || ''
     if (!state.selectedSites.length) {
@@ -204,10 +302,17 @@ async function reload() {
     if (!state.activeDir || !state.runs.some((r) => r.dir === state.activeDir)) {
       state.activeDir = state.runs[0]?.dir ?? null
     }
+    if (!state.activeRunId || !state.asks.some((a) => a.run_id === state.activeRunId)) {
+      state.activeRunId = state.asks[0]?.run_id ?? null
+      state.askDetail = null
+    }
     renderModes()
     renderSites()
     renderRail()
     renderMasonry()
+    renderAskRail()
+    if (state.activeRunId) void loadAskDetail(state.activeRunId)
+    else renderAskDetail()
   } catch (e) {
     $('error').hidden = false
     $('error').textContent = e.message || String(e)
