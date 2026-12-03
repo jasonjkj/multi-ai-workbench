@@ -2,6 +2,15 @@
   "name": "multi-ai-workbench",
   "private": true,
   "version": "0.1.0",
+  "description": "本机多站 AI 工作台：在真实网页里机械提问并取回答案",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/jasonjkj/multi-ai-workbench.git"
+  },
+  "engines": {
+    "node": ">=18"
+  },
   "type": "module",
   "scripts": {
     "test": "node --test",

@@ -4,7 +4,7 @@ schema_version: 1
 
 run:
   run_id: ""
-  prompt: "东亚美女肖像写真，自然光，写实风格，上半身，微笑，高清"
+  prompt: "一只橘猫坐在窗台上，白色背景，简笔画"
   kinds:
     - image
   sites:

@@ -9,6 +9,13 @@ artifacts/**
 !artifacts/.gitignore
 !artifacts/_inbox/
 !artifacts/_inbox/.gitkeep
-web/node_modules/
+node_modules/
 web/dist/
+# 生成物与本地备份不入库
+__pycache__/
+*.pyc
+archive/
+*.bak
+*.bak-*
+.screenshots/
 
