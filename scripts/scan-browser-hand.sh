@@ -94,7 +94,7 @@ case "$HAND" in
 esac
 
 # --- 输出 ---
-echo "======== browser-hand scan (ai-阅读) ========"
+echo "======== browser-hand scan (multi-ai-workbench) ========"
 echo "时间: $(date '+%Y-%m-%d %H:%M:%S')"
 echo "---- 明细 ----"
 for line in "${DETAIL[@]}"; do

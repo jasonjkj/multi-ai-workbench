@@ -12,7 +12,7 @@ description: >-
 本仓专用。固化国内免翻墙 AI 聊天站的 **站点地图**。Key 写死。  
 登录优先本机会话；若用 Cookie，路径只放环境变量（`.env`），禁止写入 YAML。允许截图辅助找控件（截图勿入库）。
 
-**根目录**：本 Skill 所在仓 `ai-阅读/`（不要写到 `~/.cursor/skills` 或其它仓）。
+**根目录**：本 Skill 所在仓 `multi-ai-workbench/`（不要写到 `~/.cursor/skills` 或其它仓）。
 
 ## HAND 选择（AI 必读 · 默认不装 bsk）
 
