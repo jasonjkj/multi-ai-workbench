@@ -347,7 +347,7 @@ def send_prompt(input_control, send_control):
         time.sleep(wait_s)
         sent = input_is_empty(input_control)
         if not sent:
-            check_auth()
+            check_auth(settle=True)
 
     if not sent:
         fail("send", "selector_miss", selector_desc(send_control or {}),
