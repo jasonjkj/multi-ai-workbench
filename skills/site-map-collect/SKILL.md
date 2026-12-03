@@ -1,11 +1,11 @@
 ---
 name: site-map-collect
-description: Collect or refresh site maps for CN chat sites 豆包 Kimi 千问 DeepSeek 元宝 文心. Use when asked to calibrate a site, add controls, or fix a failed selector. Do not use for routine ask or media runs.
+description: Collect or refresh site packages for CN chat sites 豆包 Kimi 千问 DeepSeek 元宝 文心. Use when asked to calibrate a site, add controls, or fix a failed selector. Do not use for routine ask or media runs.
 ---
 
 # site-map-collect
 
-本仓专用：把国内聊天站的页面控件固化成 `maps/<site_id>.yaml`。只改 `maps/` 与 `templates/`，不改 config、不跑任务。
+本仓专用：把国内聊天站的页面控件固化为完整站点包 `sites/<site_id>/`（`site.yaml` + `SKILL.md` + `smoke.md`）。只改 `sites/` 与 `templates/`，不改 config、不跑任务。
 
 **根目录**：本 Skill 所在仓 `multi-ai-workbench/`，不要写到其他仓或宿主 skill 目录。
 
@@ -27,10 +27,10 @@ description: Collect or refresh site maps for CN chat sites 豆包 Kimi 千问 D
 
 ```text
 bash scripts/scan-browser-hand.sh → 记下 HAND= / INSTALL_BSK= / RECOMMEND=
-→ 打开 maps/<site_id>.yaml 与 entry_url（按 auth 登录或停手）
+→ 打开 sites/<site_id>/site.yaml 与 entry_url（按 auth 登录或停手）
 → 截图辅助 + DOM 核对 → 写 css/xpath（坐标兜底必须带 viewport）
-→ 回写 YAML，map_version +1，旧版保留
-→ 真点 verify → 跑一次冒烟（含 new_chat）→ 勾 checklist
+→ 回写 site.yaml，map_version +1，旧版保留
+→ 真点 verify → 按 smoke.md 跑三条 → 勾 checklist → 同步 capabilities
 ```
 
 ## 资料
@@ -40,7 +40,8 @@ bash scripts/scan-browser-hand.sh → 记下 HAND= / INSTALL_BSK= / RECOMMEND=
 | `references/map-schema.md` | 固定 controls key、定位优先级、auth 与隐私规则 |
 | `references/collect-runbook.md` | HAND 判定、截图辅助更新、验收清单 |
 | `templates/site-map.example.yaml` | 单站表模板 |
-| `templates/sites-catalog.yaml` | 站目录与优先级 |
+| `templates/sites-catalog.yaml` | 候选站目录与优先级 |
+| `sites/<site_id>/` | 可复制站点包：site.yaml + SKILL.md + smoke.md |
 | `docs/2026-12-02-site-map-动机与目的.md` | 边界与不做项 |
 | `docs/2026-12-02-BrowserSkill使用层引入.md` | HAND 判定卡 |
 

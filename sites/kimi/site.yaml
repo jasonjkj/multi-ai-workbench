@@ -1,9 +1,9 @@
-# 登录后冒烟已通过（map_version 2）；streaming 待补；无账号隐私入库
+# 登录后冒烟已通过（map_version 3：补英文登录墙信号与 4s 登录态沉降）；streaming 待补；无账号隐私入库
 schema_version: 2
 meta:
   site_id: kimi
   display_name: Kimi
-  map_version: 2
+  map_version: 3
   collected_at: '2026-12-02'
   collected_by: agent-smoke
   notes: 发送需登录。new_chat→URL 带 chat_enter_method=new_chat。助手 .segment-assistant .markdown。发送优先 Enter；有文后有上箭头。模型 data-testid=model-select-trigger。
@@ -383,6 +383,7 @@ flow:
   after_send_ms: 300
   stream_gone_quiet_ms: 1500
   reply_timeout_ms: 120000
+  auth_settle_ms: 4000
 auth_stop:
   signals:
   - css: ''
@@ -391,6 +392,8 @@ auth_stop:
   - url_contains: sign_in
   - text_contains: 微信扫码登录
   - text_contains: 手机号码登录
+  - text_contains: Log in to sync chat history
+  - text_contains: Sign in
   - text_contains: 验证码
   - text_contains: 使用环境异常
   instruction: 停下请用户手动登录或过验证；禁止硬闯
@@ -410,3 +413,16 @@ checklist:
   gen_tts: false
   auth_stop_known: true
   end_to_end_smoke: true
+
+# 站点包能力卡：上层 Skill 只认这里；verified 来自 checklist 真实验收
+package:
+  format: 1
+  updated_at: '2026-12-03'
+  skill: SKILL.md
+  smoke: smoke.md
+capabilities:
+  ask: true
+  gen_image: false
+  gen_video: false
+  gen_music: false
+  gen_tts: false

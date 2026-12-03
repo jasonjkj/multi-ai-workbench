@@ -1,11 +1,12 @@
 ---
 name: media-gen-run
-description: Run image, video, music or TTS generation on CN chat sites via config and maps. Use when the user asks 生图 生视频 音乐 TTS or one-prompt-multi-site media runs. Do not use for Q&A or map calibration.
+description: Run image, video, music or TTS generation on CN chat sites via config and site packages. Use when the user asks 生图 生视频 音乐 TTS or one-prompt-multi-site media runs. Do not use for Q&A or map calibration.
 ---
 
 # media-gen-run
 
-本仓专用：按 `config + maps` 在真实浏览器标签页跑媒体生成，产物落 `output.dir`。  
+本仓专用：按 `config + 站点包` 在真实浏览器标签页跑媒体生成，产物落 `output.dir`。  
+**状态**：流程、config、站点包已定；本仓专用媒体执行器尚未接入，当前由宿主浏览器手按本流程执行，未产出文件不得报成功。  
 **不做**官方站 iframe；展示页只读已落盘文件。**根目录**：`multi-ai-workbench/`。
 
 ## 开跑前（固定顺序）
@@ -13,7 +14,7 @@ description: Run image, video, music or TTS generation on CN chat sites via conf
 ```text
 1. 合并 config：media-run.yaml ← media-run.local.yaml（深合并）
 2. 解析 output.dir（按优先级）；mkdir -p dir 与 inbox
-3. 对每个 site × kind：读 maps/<site>.yaml 的 gen_*
+3. 对每个 site × kind：读 sites/<site>/site.yaml 的 gen_*
 4. 按 config.flow 执行；xpath/css 只从 map 取
 5. collect：download_attr → download_css→inbox → result_src
 6. 写 manifest（若 write_manifest）
@@ -45,7 +46,7 @@ description: Run image, video, music or TTS generation on CN chat sites via conf
 | 谁 | 改什么 |
 |----|--------|
 | 本 Skill | config、跑生成、落盘、manifest |
-| `site-map-collect` | maps 控件与 result/download 选择器 |
+| `site-map-collect` | 站点包控件与 result/download 选择器 |
 | `site-doctor` | 失败诊断与地图修复 |
 | 用户改落点 | 只改 `config/media-run.yaml` 或 `*.local.yaml` 的 `output.dir` |
 
@@ -65,5 +66,5 @@ description: Run image, video, music or TTS generation on CN chat sites via conf
 
 ## Must / Don't
 
-**Must**：先读合并后的 config；落盘守优先级；xpath 只来自 maps；先 `new_chat`；音乐 / TTS 分 key。  
-**Don't**：iframe 嵌官方站；抓包 URL 入库；把转写当 TTS；未点名改 map；提交 artifacts 二进制。
+**Must**：先读合并后的 config；落盘守优先级；xpath 只来自站点包；先 `new_chat`；音乐 / TTS 分 key。  
+**Don't**：iframe 嵌官方站；抓包 URL 入库；把转写当 TTS；未点名改站点包；提交 artifacts 二进制。

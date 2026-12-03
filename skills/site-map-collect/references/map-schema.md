@@ -33,5 +33,5 @@
 
 ## Must / Don't
 
-**Must**：只改本仓 `maps/` 与 `templates/`；key 写死；先 `new_chat`；验证码停手；隐私走环境变量。  
+**Must**：只改本仓 `sites/<site_id>/site.yaml` 与 `templates/`；key 写死；先 `new_chat`；验证码停手；隐私走环境变量。  
 **Don't**：在旧会话直接开新任务；YAML 写 Cookie 或账号；抓包入库；自创 key；未验证勾 checklist。

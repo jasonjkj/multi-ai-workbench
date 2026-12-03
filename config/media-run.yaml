@@ -52,16 +52,16 @@ sites_override:
       中文提交。须先进入 AI生图（常先点「更多」）。
       Slate 输入走真实编辑器状态，勿只改 DOM。
     # prompt_wrap: "{{prompt}}"
-    notes: "open_skill：更多 → AI生图；collect：workspace-zb-cdn"
+    notes: "open_skill：更多 → AI生图；collect 优先 workspace CDN 原图"
   wenxin:
     language: |
       中文。入口「图片生成」；可用「帮我画 …」口吻，但语义以全局 prompt 为准。
-    notes: "入口 .ci-panel；#ci-editor；#ci-submit-button-ai"
+    notes: "入口「图片生成」；音乐在「更多」内"
   yuanbao:
     language: |
       中文。占位「描述你想生成的图片」；Enter 发送。
-    notes: "collect：img[data-download-url] 原图"
+    notes: "collect 优先 data-download-url 原图"
   doubao:
     language: |
       中文。技能条「图片生成」/ Seedream。
-    notes: "collect：img[src*=rc_gen_image]"
+    notes: "collect 优先 rc_gen_image 原图"

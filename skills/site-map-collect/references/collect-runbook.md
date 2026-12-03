@@ -14,7 +14,7 @@ bash scripts/scan-browser-hand.sh
 
 ## 2. 截图辅助更新
 
-1. 打开 `maps/<site_id>.yaml` 与 `entry_url`；按 `auth` 登录，遇墙停手。
+1. 打开 `sites/<site_id>/site.yaml` 与 `entry_url`；按 `auth` 登录，遇墙停手。
 2. 截图对照固定 key，确认控件实际存在。
 3. DOM 核对后写 css/xpath；必要时记 `fallback_coords`（带 viewport）。
 4. 回写 YAML，`map_version` +1，旧版保留（`.bak-<日期>`）。

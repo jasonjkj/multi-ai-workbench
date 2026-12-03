@@ -86,7 +86,7 @@ if [[ "$HAND" == "none" ]]; then
 fi
 
 case "$HAND" in
-  workbuddy) RECOMMEND="用 WorkBuddy 浏览器 + 本仓 maps/；不要安装 bsk" ;;
+  workbuddy) RECOMMEND="用 WorkBuddy 浏览器 + 本仓 sites/；不要安装 bsk" ;;
   bsk) RECOMMEND="用已有 bsk；不要重装" ;;
   cursor-browser) RECOMMEND="用 Cursor Browser/Playwright 标 map；可选 browser-use；不要装 bsk" ;;
   browser-use) RECOMMEND="用 browser-use CDP；不要装 bsk" ;;

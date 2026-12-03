@@ -41,9 +41,9 @@ async function loadConfig(paths) {
   return cfg
 }
 
-/** 从 maps/*.yaml 读能力；无 map 的目录站标为 unmapped */
+/** 从 sites/<site>/site.yaml 读能力；未装包的目录站标为 unmapped */
 async function loadSiteCapabilities(paths) {
-  const mapsDir = paths.mapsDir
+  const sitesDir = paths.sitesDir
   const catalogPath = path.join(paths.templatesDir, 'sites-catalog.yaml')
   const byId = new Map()
 
@@ -60,21 +60,33 @@ async function loadSiteCapabilities(paths) {
         gen_video: false,
         gen_music: false,
         gen_tts: false,
-        reason: '尚未标定 maps/' + s.site_id + '.yaml',
+        reason: '尚未安装站点包 sites/' + s.site_id + '/site.yaml',
       })
     }
   }
 
-  if (fs.existsSync(mapsDir)) {
-    const files = (await fsp.readdir(mapsDir)).filter((f) => f.endsWith('.yaml'))
-    for (const f of files) {
+  if (fs.existsSync(sitesDir)) {
+    const dirs = (await fsp.readdir(sitesDir, { withFileTypes: true })).filter(
+      (d) => d.isDirectory() && !d.name.startsWith('_') && !d.name.startsWith('.'),
+    )
+    for (const d of dirs) {
+      const siteYaml = path.join(sitesDir, d.name, 'site.yaml')
+      if (!fs.existsSync(siteYaml)) continue
       try {
-        const doc = yaml.load(await fsp.readFile(path.join(mapsDir, f), 'utf8')) || {}
-        const id = doc?.meta?.site_id || path.basename(f, '.yaml')
+        const doc = yaml.load(await fsp.readFile(siteYaml, 'utf8')) || {}
+        const id = doc?.meta?.site_id || d.name
         const caps = doc.capabilities || {}
-        const gi = doc?.controls?.gen_image || {}
-        const presence = gi.presence || (caps.gen_image ? 'required' : 'absent')
-        const supported = caps.gen_image === true || presence === 'required' || presence === 'optional'
+        const controls = doc.controls || {}
+        const presenceOf = (key) =>
+          controls[key]?.presence || (caps[key] === true ? 'required' : 'absent')
+        // 能力卡优先；无卡时按 presence 推断（optional 也算入口存在）
+        const capOn = (key) => {
+          if (typeof caps[key] === 'boolean') return caps[key]
+          return ['required', 'optional'].includes(presenceOf(key))
+        }
+        const gi = controls.gen_image || {}
+        const presence = presenceOf('gen_image')
+        const supported = capOn('gen_image')
         const prev = byId.get(id) || {
           site_id: id,
           display_name: doc?.meta?.display_name || id,
@@ -92,14 +104,14 @@ async function loadSiteCapabilities(paths) {
           display_name: doc?.meta?.display_name || prev.display_name || id,
           mapped: true,
           gen_image: !!supported,
-          gen_video: !!caps.gen_video,
-          gen_music: !!caps.gen_music,
-          gen_tts: !!caps.gen_tts,
+          gen_video: !!capOn('gen_video'),
+          gen_music: !!capOn('gen_music'),
+          gen_tts: !!capOn('gen_tts'),
           presence,
           reason,
         })
       } catch {
-        /* skip bad map */
+        /* skip bad package */
       }
     }
   }

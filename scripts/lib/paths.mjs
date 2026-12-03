@@ -33,7 +33,7 @@ export function resolvePaths(env = process.env) {
     repoRoot: REPO_ROOT,
     mawHome,
     mode,
-    mapsDir: path.join(mawHome, 'maps'),
+    sitesDir: path.join(mawHome, 'sites'),
     configDir: path.join(mawHome, 'config'),
     artifactsDir: path.join(mawHome, 'artifacts'),
     logsDir: path.join(mawHome, 'logs'),
@@ -52,7 +52,7 @@ function main() {
   console.log(`mode:         ${paths.mode}`)
   console.log(`repoRoot:     ${paths.repoRoot}`)
   console.log(`mawHome:      ${paths.mawHome}`)
-  console.log(`mapsDir:      ${paths.mapsDir}`)
+  console.log(`sitesDir:     ${paths.sitesDir}`)
   console.log(`configDir:    ${paths.configDir}`)
   console.log(`artifactsDir: ${paths.artifactsDir}`)
   console.log(`templatesDir: ${paths.templatesDir}`)

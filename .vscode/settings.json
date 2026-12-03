@@ -1,0 +1,9 @@
+{
+  "yaml.schemas": {
+    "./schemas/site-package.schema.json": [
+      "sites/*/site.yaml",
+      "sites/**/site.yaml"
+    ]
+  },
+  "yaml.schemaStore.enable": false
+}

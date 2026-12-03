@@ -2,7 +2,7 @@
 
 ## 控件来源
 
-- 每个 site × kind 读 `maps/<site>.yaml` 的 `gen_*`；入口、等待、结果控件都从 map 取。
+- 每个 site × kind 读 `sites/<site>/site.yaml` 的 `gen_*`；入口、等待、结果控件都从站点包取。
 - `open_skill.map_key`：`image→gen_image` / `video→gen_video` / `music→gen_music` / `tts→gen_tts`。
 - 千问等站生图入口在「更多」里，按 map 的 `how_to_find` 走，不临场猜。
 

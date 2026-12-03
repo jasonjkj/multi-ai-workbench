@@ -3,7 +3,7 @@
 #   config/media-run.local.yaml    # 本机覆盖（gitignore；可写绝对路径）
 #
 # 分层（不要把 xpath 写进本文件）：
-#   maps/<site_id>.yaml  → 控件 css/xpath/result_css（标定）
+#   sites/<site_id>/site.yaml  → 控件 css/xpath/result_css（标定）
 #   本 config            → 跑谁、提示词、落盘位置、步骤顺序
 #   .env                 → Cookie 路径；output.dir 未写时的 MEDIA_GEN_DOWNLOAD_DIR
 #
@@ -47,8 +47,8 @@ output:
   # 写完是否更新 artifacts/<run_id>/manifest.yaml
   write_manifest: true
 
-# 标准步骤（AI 按序执行；具体 xpath 从 maps 读）
-# open_skill 的 value = maps 里 gen_* key
+# 标准步骤（AI 按序执行；具体 xpath 从站点包读）
+# open_skill 的 value = site.yaml 里 gen_* key
 flow:
   - step: new_chat
     map_key: new_chat
@@ -60,14 +60,14 @@ flow:
   - step: send
     map_key: send
   - step: wait_result
-    map_field: result_css    # 读 maps.<site>.gen_*.result_css
+    map_field: result_css    # 读 site.yaml 的 gen_*.result_css
   - step: collect
     prefer:
       - download_attr        # 如 img[data-download-url]
       - download_css         # 点下载钮 → inbox → 挪到 layout
       - result_src           # 页面可见 img/video/audio src（非抓包接口）
 
-# 单站可选覆盖（只写差异；语言指令放这里，禁止写进 maps）
+# 单站可选覆盖（只写差异；语言指令放这里，禁止写进站点包）
 # final_prompt = prompt_wrap 替换 {{prompt}}；无 wrap 则用 run.prompt
 # language = 给 Agent 的站内约束，默认不拼进输入框
 sites_override:

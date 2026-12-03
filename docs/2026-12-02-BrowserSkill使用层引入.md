@@ -1,5 +1,7 @@
 # BrowserSkill 使用层引入说明
 
+> 架构更新（2026-12-03）：`maps/` 已退役为可复制站点包 `sites/<site>/site.yaml`；下文 `maps/` 均按 `sites/<site>/site.yaml` 理解。
+
 日期：2026-12-02  
 状态：**先能力探测，有现成浏览器手则不装 bsk**；bsk 仅作缺口补齐（CLI ~8MB，重在组件多）  
 范围：仅本仓 `multi-ai-workbench`；不 fork、不把上游引擎拷进仓库

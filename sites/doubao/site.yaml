@@ -1,9 +1,9 @@
-# 登录冒烟已通过（map_version 2）；streaming 待补；无账号隐私入库
+# 登录冒烟已通过（map_version 3：send 补 chat_input_send_button）；streaming 待补；无账号隐私入库
 schema_version: 2
 meta:
   site_id: doubao
   display_name: 豆包
-  map_version: 2
+  map_version: 3
   collected_at: '2026-12-02'
   collected_by: agent-smoke
   notes: 登录后冒烟通过：Enter/发送均可；助手消息 data-testid=receive_message；无账号信息入库
@@ -53,11 +53,11 @@ controls:
   send:
     presence: required
     label: 发送
-    css: ''
+    css: '[data-testid="chat_input_send_button"]'
     xpath: //button[normalize-space()='发送' or contains(@aria-label,'发送')]
     role: button
     name: 发送
-    testid: ''
+    testid: chat_input_send_button
     fallback_coords:
       x:
       y:
@@ -68,7 +68,7 @@ controls:
   assistant_message:
     presence: required
     label: 助手回复
-    css: '[data-testid=\"receive_message\"] [data-testid=\"message_text_content\"], [data-testid=\"receive_message\"] [data-testid=\"message_content\"]'
+    css: '[data-testid="receive_message"] [data-testid="message_text_content"], [data-testid="receive_message"] [data-testid="message_content"]'
     xpath: //*[@data-testid='receive_message']//*[@data-testid='message_text_content' or @data-testid='message_content']
     role: ''
     name: ''
@@ -82,7 +82,7 @@ controls:
     extract:
       strategy: last_match
       text_from: innerText
-      child_css: '[data-testid=\"message_text_content\"]'
+      child_css: '[data-testid="message_text_content"]'
   streaming:
     presence: optional
     label: 生成中
@@ -351,7 +351,7 @@ controls:
   regenerate:
     presence: optional
     label: 重新生成
-    css: '[data-testid=\"message_action_regenerate\"]'
+    css: '[data-testid="message_action_regenerate"]'
     xpath: ''
     role: button
     name: ''
@@ -365,7 +365,7 @@ controls:
   copy_reply:
     presence: optional
     label: 复制回复
-    css: '[data-testid=\"message_action_copy\"]'
+    css: '[data-testid="message_action_copy"]'
     xpath: ''
     role: button
     name: ''
@@ -405,3 +405,16 @@ checklist:
   gen_tts: true
   auth_stop_known: true
   end_to_end_smoke: true
+
+# 站点包能力卡：上层 Skill 只认这里；verified 来自 checklist 真实验收
+package:
+  format: 1
+  updated_at: '2026-12-03'
+  skill: SKILL.md
+  smoke: smoke.md
+capabilities:
+  ask: true
+  gen_image: true
+  gen_video: true
+  gen_music: true
+  gen_tts: true

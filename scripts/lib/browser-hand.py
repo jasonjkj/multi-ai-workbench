@@ -221,7 +221,8 @@ def connection_error_hint(exc):
             "并点击 Allow 后重试（%s）" % s(exc)[:200])
 
 
-def check_auth():
+def auth_signal_hit():
+    """返回第一个命中的登录/验证码信号：(error_class, selector) 或 None。"""
     signals = (MAP.get("auth_stop") or {}).get("signals") or []
     url = page_url()
     body = None
@@ -229,22 +230,33 @@ def check_auth():
         if not isinstance(signal, dict):
             continue
         if signal.get("url_contains") and s(signal["url_contains"]).lower() in url.lower():
-            fail("auth", "login_wall", selector="url~" + s(signal["url_contains"]),
-                 hint=s((MAP.get("auth_stop") or {}).get("instruction")))
+            return ("login_wall", "url~" + s(signal["url_contains"]))
         if signal.get("css") and find({"css": signal["css"]}).get("found"):
-            fail("auth", "login_wall", selector="css=" + s(signal["css"]),
-                 hint=s((MAP.get("auth_stop") or {}).get("instruction")))
+            return ("login_wall", "css=" + s(signal["css"]))
         if signal.get("xpath") and find({"xpath": signal["xpath"]}).get("found"):
-            fail("auth", "login_wall", selector="xpath=" + s(signal["xpath"]),
-                 hint=s((MAP.get("auth_stop") or {}).get("instruction")))
+            return ("login_wall", "xpath=" + s(signal["xpath"]))
         if signal.get("text_contains"):
             if body is None:
                 body = s(js("(document.body && document.body.innerText || '').slice(0, 20000)"))
             keyword = s(signal["text_contains"])
             if keyword in body:
                 error_class = "captcha" if keyword in ("验证码", "使用环境异常", "访问异常") else "login_wall"
-                fail("auth", error_class, selector="text~" + keyword,
-                     hint=s((MAP.get("auth_stop") or {}).get("instruction")))
+                return (error_class, "text~" + keyword)
+    return None
+
+
+def check_auth(settle=False):
+    """settle=True 时先等登录态/语言资源落定，避免把加载中间态误报成登录墙。"""
+    hit = auth_signal_hit()
+    if hit and settle:
+        time.sleep(float(flow_value("auth_settle_ms", 2500)) / 1000.0)
+        hit = auth_signal_hit()
+    if hit:
+        error_class, selector = hit
+        instruction = s((MAP.get("auth_stop") or {}).get("instruction"))
+        if error_class == "login_wall":
+            instruction = "需要人工登录：请在当前 Chrome 登录后重试。" + (instruction or "")
+        fail("auth", error_class, selector=selector, hint=instruction)
 
 
 def input_text_now():
@@ -304,30 +316,42 @@ def type_prompt(control):
         except Exception:
             pass
     if not prompt_visible():
+        # 先复查登录墙：很多“输入失败”其实是登录态未就绪
+        check_auth(settle=True)
         fail("input", "input_failed", selector_desc(control),
              hint="输入框可见但未能写入文本，需要医生校准")
 
 
 def send_prompt(input_control, send_control):
     send_by = s((send_control or {}).get("send_by") or "either")
+    wait_s = (float(flow_value("after_send_ms", 300)) + 300) / 1000.0
     sent = False
-    if send_by in ("enter", "either"):
-        press_key("Enter")
-        time.sleep((float(flow_value("after_send_ms", 300)) + 250) / 1000.0)
-        sent = input_is_empty(input_control)
-        if not sent:
-            check_auth()
-    if not sent and send_by in ("click", "either"):
+
+    # 点击优先：发送钮能点到比键盘更确定；点完必须验证输入框已清空
+    if send_by in ("click", "either"):
         hit = find(send_control, scroll=True, allow_coords=True) if send_control else {"found": False}
         if not hit.get("found"):
             hit = wait_find(send_control, timeout_ms=3000, scroll=True) if send_control else {"found": False}
         if hit.get("found"):
             click_at_xy(hit["x"], hit["y"])
-            time.sleep(float(flow_value("after_send_ms", 300)) / 1000.0)
-            sent = True
+            time.sleep(wait_s)
+            sent = input_is_empty(input_control)
+
+    # 点击无效再走键盘；先回焦点，避免编辑器丢焦点后 Enter 只换行
+    if not sent and send_by in ("enter", "either"):
+        hit = find(input_control, scroll=True)
+        if hit.get("found"):
+            click_at_xy(hit["x"], hit["y"])
+            time.sleep(0.2)
+        press_key("Enter")
+        time.sleep(wait_s)
+        sent = input_is_empty(input_control)
+        if not sent:
+            check_auth()
+
     if not sent:
         fail("send", "selector_miss", selector_desc(send_control or {}),
-             hint="发送未成功：Enter 与发送按钮均不可用，需医生校准")
+             hint="发送未成功：输入框仍有内容，需医生校准发送钮或按键")
 
 
 def settle_and_extract(assistant_control):
@@ -416,7 +440,7 @@ def run_flow():
         else:
             fail("open", "selector_miss", selector=selector_desc(ready),
                  hint="站点未在就绪超时内出现地图标记的 ready 元素")
-    check_auth()
+    check_auth(settle=True)
 
     controls = MAP.get("controls") or {}
     new_chat = controls.get("new_chat") or {}
@@ -426,7 +450,7 @@ def run_flow():
         if hit.get("found"):
             click_at_xy(hit["x"], hit["y"])
             time.sleep(float(flow_value("after_open_ms", 800)) / 1000.0)
-            check_auth()
+            check_auth(settle=True)
         elif new_chat.get("presence") == "required":
             fail("new_chat", "selector_miss", selector_desc(new_chat),
                  hint="找不到新建会话控件，地图可能需要校准")
@@ -435,6 +459,7 @@ def run_flow():
     if not input_control or input_control.get("presence") == "absent":
         fail("map", "map_missing", selector="controls.input", hint="地图缺少可用的输入框定义")
     RESULT["step"] = "input"
+    check_auth(settle=True)
     type_prompt(input_control)
 
     send_control = controls.get("send") or {}

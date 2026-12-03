@@ -1,6 +1,6 @@
 # 站点地图收集表（模板）· schema 2
 # Key 写死：只填定位，禁止自创 controls 名。没有的控件 presence: absent。
-# 复制为 maps/<site_id>.yaml。勿写密码 / Cookie。
+# 复制为 sites/<site_id>/site.yaml；同目录再放 SKILL.md + smoke.md（可从现有站点包复制改）。勿写密码 / Cookie。
 # AI 可用截图辅助找控件，再写回本表；落点优先 css/xpath，坐标仅兜底并记 viewport。
 #
 # 定位优先级：testid / css → xpath → role+name → fallback_coords
@@ -394,3 +394,20 @@ checklist:
   gen_tts: false
   auth_stop_known: false
   end_to_end_smoke: false
+
+# ---------------------------------------------------------------------------
+# 站点包能力卡：总控 Skill 只认这里；未真实验收不得写 true
+# 生图/视频/音乐/TTS 的收集兜底顺序：download_attr → result_src → download_css → 截图兜底
+# ---------------------------------------------------------------------------
+package:
+  format: 1
+  updated_at: "2026-12-03"
+  skill: SKILL.md
+  smoke: smoke.md
+
+capabilities:
+  ask: false
+  gen_image: false
+  gen_video: false
+  gen_music: false
+  gen_tts: false

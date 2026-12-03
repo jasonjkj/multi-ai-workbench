@@ -1,5 +1,5 @@
 # 国内免翻墙 · 首批收集站点目录（可增行，勿改 site_id）
-# 标定产物：maps/<site_id>.yaml
+# 标定产物：sites/<site_id>/（site.yaml + SKILL.md + smoke.md）
 # 范围：官方网页聊天；不做第三方套壳站
 
 schema_version: 1

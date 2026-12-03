@@ -1,13 +1,13 @@
 ---
 name: site-ask
-description: Ask 豆包 Kimi 千问 DeepSeek 元宝 文心 a question through the mechanical executor. Use when the user asks one site or compares several. Do not use for media generation or map calibration.
+description: Ask 豆包 Kimi 千问 DeepSeek 元宝 文心 a question through the mechanical executor. Use when the user asks one named site. Do not use for multi-site fan-out, media generation or map calibration.
 ---
 
 # site-ask
 
-给 AI 调用的问答执行层：一条命令，机械执行器按 `maps/` 在真网页里提问并取回答案。AI 不读整页 DOM、不逐步点按。
+给 AI 调用的单站问答执行层：一条命令，机械执行器按 `sites/<site_id>/site.yaml` 在真网页里提问并取回答案。AI 不读整页 DOM、不逐步点按。
 
-**状态**：接口已定；执行器 `scripts/ask.mjs` 在阶段 1 落地。脚本缺失时停手报告，不得回退成手工逐点操作。
+**状态**：已接入；真实豆包问答冒烟通过。多站批量问询转 `multi-site-ask`；脚本缺失时停手报告，不得回退成手工逐点操作。
 
 ## 调用（唯一入口）
 
@@ -16,7 +16,7 @@ node scripts/ask.mjs --site doubao --prompt "..." --json
 node scripts/ask.mjs --sites doubao,kimi --prompt "..." --json
 ```
 
-- `--site` / `--sites`：站 id 取自 `maps/<site_id>.yaml`；未标定的站直接说明缺口。
+- `--site` / `--sites`：站 id 取自 `sites/<site_id>/site.yaml`；未装包的站直接说明缺口；批量编排用 `multi-site-ask`。
 - `--json`：stdout 输出一行 JSON；长文与证据落 `artifacts/asks/<run_id>/`。
 - 站点路由不做自动判断：由用户或上层 AI 指定。
 
@@ -61,7 +61,8 @@ node scripts/ask.mjs --sites doubao,kimi --prompt "..." --json
 
 | 路径 | 用途 |
 |------|------|
-| `maps/<site_id>.yaml` | 控件与流式结束判据 |
+| `sites/<site_id>/site.yaml` | 控件、兜底与流式结束判据 |
+| `sites/<site_id>/SKILL.md` | 站点包能力卡与操作流程 |
 | `skills/site-doctor/SKILL.md` | 失败后的修复流程 |
 | `skills/site-map-collect/SKILL.md` | 补标定 |
 | `docs/2026-12-02-可视化工作台决策.md` | 看板定位 |

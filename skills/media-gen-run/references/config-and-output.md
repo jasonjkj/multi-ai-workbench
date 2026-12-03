@@ -7,12 +7,12 @@
 | 跑任务 | `config/media-run.yaml` | 全局 `prompt`、sites、kinds、`output.dir`、flow |
 | 单站说法 | `sites_override.<site>` | `language` / `prompt_wrap`（`{{prompt}}`）；勿写 xpath |
 | 本机覆盖 | `config/media-run.local.yaml`（gitignore） | 绝对路径落盘等 |
-| 控件标定 | `maps/<site_id>.yaml` | css / xpath / result_css；勿写文案偏好 |
+| 控件标定 | `sites/<site_id>/site.yaml` | css / xpath / result_css；勿写文案偏好 |
 | 密钥 | `.env` | Cookie；config 无 `output.dir` 时用 `MEDIA_GEN_DOWNLOAD_DIR` |
 
 - 单站语言：只改 `sites_override` 该站，其它站仍用裸 `run.prompt`（见决策文档 §7）。
 - 模板：`templates/media-run.config.example.yaml`。
-- 禁止把 Cookie / 账号写进 config 或 maps。
+- 禁止把 Cookie / 账号写进 config 或站点包。
 
 ## 落盘优先级（高 → 低）
 

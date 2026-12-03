@@ -124,6 +124,7 @@ function failureFromMap({ runId, site, paths, errorClass, step, selector, hint, 
       duration_ms: durationMs,
       map_version: mapVersion,
       error_class: errorClass,
+      hint: hint ?? null,
       failure_path: relativeToMawHome(paths, failurePath),
     },
     exitCode: classifyExit(errorClass),
@@ -142,12 +143,12 @@ async function askOne({ site, prompt, paths }) {
   const runDir = path.join(asksDir, runId)
   fs.mkdirSync(runDir, { recursive: true })
 
-  const mapPath = path.join(paths.mapsDir, `${site}.yaml`)
+  const mapPath = path.join(paths.sitesDir, site, 'site.yaml')
   if (!fs.existsSync(mapPath)) {
     return failureFromMap({
       runId, site, paths,
-      errorClass: 'map_missing', step: 'map', selector: `maps/${site}.yaml`,
-      hint: '未找到该站地图，需要先标定（site-map-collect）',
+      errorClass: 'map_missing', step: 'map', selector: `sites/${site}/site.yaml`,
+      hint: '未找到站点包，需要先标定（site-map-collect）',
       durationMs: Date.now() - started,
     })
   }
@@ -158,8 +159,8 @@ async function askOne({ site, prompt, paths }) {
   } catch (err) {
     return failureFromMap({
       runId, site, paths,
-      errorClass: 'map_missing', step: 'map', selector: `maps/${site}.yaml`,
-      hint: `地图 YAML 解析失败：${String(err).slice(0, 200)}`,
+      errorClass: 'map_missing', step: 'map', selector: `sites/${site}/site.yaml`,
+      hint: `站点包 YAML 解析失败：${String(err).slice(0, 200)}`,
       durationMs: Date.now() - started,
     })
   }
@@ -169,7 +170,7 @@ async function askOne({ site, prompt, paths }) {
   if (invalid) {
     return failureFromMap({
       runId, site, paths,
-      errorClass: 'map_missing', step: 'map', selector: `maps/${site}.yaml`,
+      errorClass: 'map_missing', step: 'map', selector: `sites/${site}/site.yaml`,
       hint: invalid,
       mapVersion,
       durationMs: Date.now() - started,
@@ -284,6 +285,7 @@ async function askOne({ site, prompt, paths }) {
       duration_ms: durationMs,
       map_version: mapVersion,
       error_class: errorClass,
+      hint: browserResult.hint ?? null,
       failure_path: relativeToMawHome(paths, failurePath),
     },
     exitCode: classifyExit(errorClass),
@@ -296,7 +298,8 @@ function printHuman(outcome) {
     const preview = r.answer.replace(/\s+/g, ' ').slice(0, 120)
     console.log(`${r.site}  ok  ${(r.duration_ms / 1000).toFixed(1)}s  ${preview}`)
   } else {
-    console.log(`${r.site}  failed  ${r.error_class}  ${r.failure_path || ''}`)
+    const hint = r.hint ? `  ${String(r.hint).replace(/\s+/g, ' ').slice(0, 160)}` : ''
+    console.log(`${r.site}  failed  ${r.error_class}  ${r.failure_path || ''}${hint}`)
   }
 }
 
@@ -317,6 +320,11 @@ async function main() {
   const sites = args.site ? [args.site] : args.sites
   if (args.site && args.sites.length) {
     console.error('--site 与 --sites 不能同时使用')
+    process.exit(EXIT_FIXABLE)
+  }
+  const badId = sites.find((s) => !/^[a-z0-9][a-z0-9_-]*$/.test(s))
+  if (badId) {
+    console.error(`非法站点 id: ${badId}`)
     process.exit(EXIT_FIXABLE)
   }
 

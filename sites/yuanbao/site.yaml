@@ -1,46 +1,46 @@
-# 登录后冒烟已通过（map_version 2）；streaming 待补；无账号隐私入库
+# 登录后冒烟已通过（map_version 2）；streaming/发送钮 css 待补；无账号隐私入库
 schema_version: 2
 meta:
-  site_id: qianwen
-  display_name: 千问
+  site_id: yuanbao
+  display_name: 腾讯元宝
   map_version: 2
   collected_at: '2026-12-02'
   collected_by: agent-smoke
-  notes: 发送需登录。输入为 Slate（data-slate-editor）；侧栏新对话 class 含 newChatReveal。助手 .qk-markdown / [class*=message-select-wrapper-answer]。发后 URL→/chat/<id>
+  notes: 需登录。new_chat aria=新建对话；ql-editor；model=切换模型（快速回答/深度思考/专家模式）；深度研究为技能条非思考档；联网为智能自动无需手动开关。助手 .hyc-common-markdown / .agent-chat__list__item--ai。Enter 可发。
 site:
-  entry_url: https://www.qianwen.com/
+  entry_url: https://yuanbao.tencent.com/
   ready:
-    css: '[data-slate-editor="true"], button[aria-label="发送消息"]'
+    css: .ql-editor, button[aria-label="切换模型"]
     xpath: ''
     timeout_ms: 20000
 auth:
   mode: reuse_browser
-  cookie_file_env: QIANWEN_COOKIE_FILE
+  cookie_file_env: YUANBAO_COOKIE_FILE
   cookie_domains:
-  - .qianwen.com
-  - .aliyun.com
-  after_inject_goto: https://www.qianwen.com/
+  - .tencent.com
+  - .yuanbao.tencent.com
+  after_inject_goto: https://yuanbao.tencent.com/
   notes: Cookie/账号/昵称禁止入库；路径只放环境变量（见 .env.example）
 controls:
   new_chat:
     presence: required
-    label: 新对话
-    css: aside .newChatReveal-OikAdB, aside div.newChatRevealFlat-hnO8At
-    xpath: //aside//div[normalize-space()='新对话']
-    role: ''
-    name: 新对话
+    label: 新建对话
+    css: 'button[aria-label="新建对话"]'
+    xpath: //button[@aria-label='新建对话']
+    role: button
+    name: 新建对话
     testid: ''
     fallback_coords:
       x:
       y:
       viewport: ''
-    how_to_find: 侧栏「新对话」（class 带 hash 可能改版，xpath 更稳）
-    verify: 新会话 / URL 变 chat id
+    how_to_find: 侧栏「新建对话」
+    verify: 空白会话 / 新 chat id
   input:
     presence: required
     label: 输入框
-    css: '[data-slate-editor="true"][contenteditable="true"]'
-    xpath: //div[@data-slate-editor='true' and @contenteditable='true']
+    css: .ql-editor[contenteditable='true']
+    xpath: //div[contains(@class,'ql-editor') and @contenteditable='true']
     role: textbox
     name: ''
     testid: ''
@@ -48,29 +48,14 @@ controls:
       x:
       y:
       viewport: ''
-    how_to_find: Slate 编辑器；须走真实编辑器状态（勿只改 DOM）
-    verify: 可键入且发送钮解除 disabled
+    how_to_find: Quill 编辑器
+    verify: 可键入
     input_kind: contenteditable
   send:
     presence: required
     label: 发送
-    css: button[aria-label="发送消息"]
-    xpath: //button[@aria-label='发送消息']
-    role: button
-    name: 发送消息
-    testid: ''
-    fallback_coords:
-      x:
-      y:
-      viewport: ''
-    how_to_find: 输入栏右侧；空时 disabled；data-session-switch-target=send-query
-    verify: 进入 /chat/<id>
-    send_by: either
-  assistant_message:
-    presence: required
-    label: 助手回复
-    css: '.qk-markdown, [class*="message-select-wrapper-answer"]'
-    xpath: //*[contains(@class,'qk-markdown') or contains(@class,'message-select-wrapper-answer')]
+    css: ''
+    xpath: ''
     role: ''
     name: ''
     testid: ''
@@ -78,8 +63,23 @@ controls:
       x:
       y:
       viewport: ''
-    how_to_find: 消息列表内助手块；取最后一条
-    verify: 读最后一条
+    how_to_find: 有文后输入栏右上箭头；冒烟用 Enter 成功；按钮 css 待补稳
+    verify: 用户气泡出现
+    send_by: enter
+  assistant_message:
+    presence: required
+    label: 助手回复
+    css: '.agent-chat__list__item--ai .hyc-common-markdown, .hyc-common-markdown'
+    xpath: //*[contains(@class,'agent-chat__list__item--ai')]//*[contains(@class,'hyc-common-markdown')]
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: AI 气泡 markdown；取最后一条
+    verify: 可读
     extract:
       strategy: last_match
       text_from: innerText
@@ -114,53 +114,40 @@ controls:
     verify: ''
   model_trigger:
     presence: required
-    label: 顶栏模型
-    css: ''
-    xpath: //div[contains(@class,'cursor-pointer') and starts-with(normalize-space(.),'Qwen')]
-    role: ''
-    name: ''
+    label: 切换模型
+    css: 'button[aria-label="切换模型"]'
+    xpath: //button[@aria-label='切换模型']
+    role: button
+    name: 切换模型
     testid: ''
     fallback_coords:
       x:
       y:
       viewport: ''
-    how_to_find: 顶栏「Qwen-快速」等当前模型名
-    verify: 打开模型列表
+    how_to_find: 输入栏「快速回答」等当前档
+    verify: 打开模型菜单
   model_option:
     presence: required
-    label: 模型选项
+    label: 模型/档位项
     css: ''
-    xpath: ''
-    role: ''
+    xpath: //*[@role='menuitemradio']
+    role: menuitemradio
     name: ''
     testid: ''
     fallback_coords:
       x:
       y:
       viewport: ''
-    how_to_find: 顶栏菜单内模型项（文案匹配）
-    verify: 顶栏模型名变化
+    how_to_find: 菜单内选项（含深度思考）
+    verify: trigger 文案变化
     match_by: visible_text
     sample_texts:
-    - Qwen-快速
-    - Qwen3.7-Max
-  think_mode:
-    presence: required
-    label: 思考研究
-    css: 'button[aria-label="思考研究"]'
-    xpath: //button[@aria-label='思考研究']
-    role: button
-    name: 思考研究
-    testid: ''
-    fallback_coords:
-      x:
-      y:
-      viewport: ''
-    how_to_find: 输入栏旁独立开关；aria-pressed
-    verify: aria-pressed 翻转
+    - 快速回答
+    - 深度思考
+    - 专家模式
   web_search:
     presence: absent
-    label: 未见独立联网开关（侧栏「搜索」是搜历史）
+    label: 智能联网（自动，无手动开关）
     css: ''
     xpath: ''
     role: ''
@@ -170,41 +157,55 @@ controls:
       x:
       y:
       viewport: ''
-    how_to_find: 输入栏未见联网/网页搜索开关
+    how_to_find: 引导文案「提问智能联网，无需手动切换」；侧栏搜索≠联网
+    verify: ''
+  think_mode:
+    presence: absent
+    label: 并入 model_option「深度思考」
+    css: ''
+    xpath: ''
+    role: ''
+    name: ''
+    testid: ''
+    fallback_coords:
+      x:
+      y:
+      viewport: ''
+    how_to_find: 输入栏「深度研究」是技能条，不是思考档；思考选 model 菜单
     verify: ''
   attach:
     presence: optional
-    label: 添加附件
-    css: button[aria-label="添加附件"]
+    label: 添加
+    css: button[aria-label="添加"]
     xpath: ''
     role: ''
-    name: 添加附件
+    name: 添加
     testid: ''
     fallback_coords:
       x:
       y:
       viewport: ''
-    how_to_find: 输入栏 +
-    verify: 附件菜单
+    how_to_find: 输入栏添加
+    verify: ''
   sidebar_toggle:
-    presence: optional
-    label: 侧栏
-    css: button[aria-label="收起侧边栏"], button[aria-label="展开侧边栏"]
+    presence: absent
+    label: 未标
+    css: ''
     xpath: ''
     role: ''
-    name: 收起侧边栏
+    name: ''
     testid: ''
     fallback_coords:
       x:
       y:
       viewport: ''
-    how_to_find: 顶栏侧栏
-    verify: 显隐
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
   login:
-    presence: optional
+    presence: required
     label: 登录
-    css: ''
-    xpath: //button[normalize-space()='登录']
+    css: button.agent-dialogue__tool__login
+    xpath: //button[contains(@class,'agent-dialogue__tool__login') or normalize-space()='登录']
     role: ''
     name: 登录
     testid: ''
@@ -213,10 +214,10 @@ controls:
       y:
       viewport: ''
     how_to_find: 顶栏登录
-    verify: 登录
+    verify: 微信/QQ/手机登录
   mode_chat:
     presence: absent
-    label: 日常/工作多为产品页签，未在未登录稳定拆出
+    label: 未见
     css: ''
     xpath: ''
     role: ''
@@ -229,10 +230,10 @@ controls:
     how_to_find: 本站未见或未登录不可见
     verify: ''
   mode_work:
-    presence: optional
-    label: 千问Go工作
+    presence: absent
+    label: 未见
     css: ''
-    xpath: //button[contains(normalize-space(.),'工作') and contains(.,'千问Go')]
+    xpath: ''
     role: ''
     name: ''
     testid: ''
@@ -240,11 +241,11 @@ controls:
       x:
       y:
       viewport: ''
-    how_to_find: 输入栏「千问Go! 工作」
-    verify: 切工作能力
+    how_to_find: 本站未见或未登录不可见
+    verify: ''
   voice_input:
     presence: absent
-    label: 未稳定命中
+    label: 未见
     css: ''
     xpath: ''
     role: ''
@@ -272,7 +273,7 @@ controls:
     verify: ''
   skill_picker:
     presence: optional
-    label: 更多技能
+    label: 更多
     css: button[aria-label="更多"]
     xpath: ''
     role: ''
@@ -282,49 +283,46 @@ controls:
       x:
       y:
       viewport: ''
-    how_to_find: 输入栏更多/技能条
-    verify: 更多能力
+    how_to_find: 输入栏更多
+    verify: ''
 
   gen_image:
     presence: required
-    label: AI生图
-    css: 'button[aria-label="AI生图"]'
-    xpath: //button[@aria-label='AI生图' or normalize-space()='AI生图']
+    label: AI 生图
+    css: 'button[aria-label="AI 生图"]'
+    xpath: //button[@aria-label='AI 生图' or normalize-space()='AI 生图']
     role: button
-    name: AI生图
+    name: AI 生图
     testid: ''
     fallback_coords:
       x:
       y:
       viewport: ''
     how_to_find: >-
-      输入栏技能条常被「更多」折叠：先点 button[aria-label=更多]（技能条内），
-      再点弹出层里 pe 可点的 button[aria-label=AI生图]（勿点 opacity-0 测量层）。
-      进入后标题「创意生图|智能修图」，输入栏出现 pressed 的「AI生图」芯片与比例/张数。
-      Slate 输入须走 editor.insertText + onChange，否则发送钮一直 disabled。
-    verify: 'button[aria-label=AI生图][aria-pressed=true] 或页内出现「创意生图」'
-    result_css: 'img[src*="workspace-zb-cdn.qianwen.com"], [class*="imageItem-"] img, img[class*="image-D5bm"]'
-    download_css: ''   # 冒烟未见独立下载钮；从回答区 result img src 拉到 artifacts/
-
+      输入栏技能「AI 生图」；进入后占位「描述你想生成的图片」，芯片「移除 AI 生图」可见，
+      模型如 Hy Image…，比例「智能比例」。.ql-editor + Enter 发送（map send_by=enter）。
+    verify: 占位变为「描述你想生成的图片」或 button[aria-label='移除 AI 生图']
+    result_css: 'img.dic-card-item__img[data-download-url], img[src*="text2img"], img[src*="hunyuan-prod"]'
+    download_css: ''   # 用 img[data-download-url] 原图 URL（去掉 thumbnail）；非抓包接口
   gen_video:
     presence: required
-    label: AI生视频
-    css: 'button[aria-label="AI生视频"]'
-    xpath: //button[@aria-label='AI生视频' or normalize-space()='AI生视频']
+    label: AI 生视频
+    css: 'button[aria-label="AI 生视频"]'
+    xpath: //button[@aria-label='AI 生视频' or normalize-space()='AI 生视频']
     role: button
-    name: AI生视频
+    name: AI 生视频
     testid: ''
     fallback_coords:
       x:
       y:
       viewport: ''
-    how_to_find: 输入栏技能「AI生视频」
+    how_to_find: 输入栏「AI 生视频」
     verify: 进入生视频态
     result_css: ''
     download_css: ''
   gen_music:
     presence: absent
-    label: 首页技能条未见音乐生成
+    label: 「更多」内未见音乐生成
     css: ''
     xpath: ''
     role: ''
@@ -334,15 +332,15 @@ controls:
       x:
       y:
       viewport: ''
-    how_to_find: 「更多」内暂未见；录音纪要≠音乐
+    how_to_find: 更多=写作/解题/数据分析等；无音乐
     verify: ''
     result_css: ''
     download_css: ''
   gen_tts:
     presence: optional
-    label: 回复朗读（对话后）
+    label: 回复朗读（待稳 selector）
     css: ''
-    xpath: //button[contains(@aria-label,'朗读') or normalize-space()='朗读']
+    xpath: //button[contains(@aria-label,'朗读') or contains(@aria-label,'播报')]
     role: button
     name: 朗读
     testid: ''
@@ -350,7 +348,7 @@ controls:
       x:
       y:
       viewport: ''
-    how_to_find: 助手消息操作栏；首页无独立入口
+    how_to_find: 助手气泡操作栏；可能需悬停才出现
     verify: 开始朗读
     result_css: ''
     download_css: ''
@@ -405,7 +403,7 @@ checklist:
   assistant_message: true
   streaming: false
   model_trigger: true
-  think_mode: true
+  think_mode: false
   web_search: false
   gen_image: true
   gen_video: true
@@ -413,3 +411,16 @@ checklist:
   gen_tts: false
   auth_stop_known: true
   end_to_end_smoke: true
+
+# 站点包能力卡：上层 Skill 只认这里；verified 来自 checklist 真实验收
+package:
+  format: 1
+  updated_at: '2026-12-03'
+  skill: SKILL.md
+  smoke: smoke.md
+capabilities:
+  ask: true
+  gen_image: true
+  gen_video: true
+  gen_music: false
+  gen_tts: false

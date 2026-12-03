@@ -410,3 +410,16 @@ checklist:
   gen_tts: false
   auth_stop_known: true
   end_to_end_smoke: true
+
+# 站点包能力卡：上层 Skill 只认这里；verified 来自 checklist 真实验收
+package:
+  format: 1
+  updated_at: '2026-12-03'
+  skill: SKILL.md
+  smoke: smoke.md
+capabilities:
+  ask: true
+  gen_image: true
+  gen_video: false
+  gen_music: true
+  gen_tts: false
