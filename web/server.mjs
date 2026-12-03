@@ -4,9 +4,9 @@ import fsp from 'node:fs/promises'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import yaml from 'js-yaml'
+import { resolvePaths } from '../scripts/lib/paths.mjs'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const ROOT = path.resolve(__dirname, '..')
 const PUBLIC = path.join(__dirname, 'public')
 const PORT = Number(process.env.WORKBENCH_PORT || 8799)
 
@@ -30,9 +30,9 @@ function deepMerge(a, b) {
   return out
 }
 
-async function loadConfig() {
-  const basePath = path.join(ROOT, 'config', 'media-run.yaml')
-  const localPath = path.join(ROOT, 'config', 'media-run.local.yaml')
+async function loadConfig(paths) {
+  const basePath = path.join(paths.configDir, 'media-run.yaml')
+  const localPath = path.join(paths.configDir, 'media-run.local.yaml')
   let cfg = {}
   if (fs.existsSync(basePath)) cfg = yaml.load(await fsp.readFile(basePath, 'utf8')) || {}
   if (fs.existsSync(localPath)) {
@@ -42,9 +42,9 @@ async function loadConfig() {
 }
 
 /** 从 maps/*.yaml 读能力；无 map 的目录站标为 unmapped */
-async function loadSiteCapabilities() {
-  const mapsDir = path.join(ROOT, 'maps')
-  const catalogPath = path.join(ROOT, 'templates', 'sites-catalog.yaml')
+async function loadSiteCapabilities(paths) {
+  const mapsDir = paths.mapsDir
+  const catalogPath = path.join(paths.templatesDir, 'sites-catalog.yaml')
   const byId = new Map()
 
   if (fs.existsSync(catalogPath)) {
@@ -112,19 +112,25 @@ async function loadSiteCapabilities() {
   })
 }
 
-function resolveOutputDir(cfg) {
+function resolveOutputDir(cfg, paths) {
   const raw = cfg?.output?.dir
   if (raw && String(raw).trim()) {
     const p = String(raw).trim()
-    return path.isAbsolute(p) ? p : path.resolve(ROOT, p)
+    // 相对路径以运行时根为准：开发模式等于仓根，安装模式落在 MAW_HOME
+    return path.isAbsolute(p) ? p : path.resolve(paths.mawHome, p)
   }
   const envName = cfg?.output?.dir_env || 'MEDIA_GEN_DOWNLOAD_DIR'
   const fromEnv = process.env[envName]
   if (fromEnv && String(fromEnv).trim()) {
     const p = String(fromEnv).trim()
-    return path.isAbsolute(p) ? p : path.resolve(ROOT, p)
+    return path.isAbsolute(p) ? p : path.resolve(paths.mawHome, p)
   }
-  return path.resolve(ROOT, 'artifacts')
+  return paths.artifactsDir
+}
+
+function displayPath(root, p) {
+  const rel = path.relative(root, p)
+  return !rel || rel.startsWith('..') ? p : rel
 }
 
 function safeJoin(root, rel) {
@@ -240,13 +246,13 @@ function contentType(filePath) {
   )
 }
 
-async function handleApi(res, url, outputDir, cfg) {
+async function handleApi(res, url, outputDir, cfg, paths) {
   if (url.pathname === '/api/health') {
     sendJson(res, 200, { ok: true })
     return true
   }
   if (url.pathname === '/api/meta') {
-    const catalog = await loadSiteCapabilities()
+    const catalog = await loadSiteCapabilities(paths)
     const preferred = cfg?.run?.sites || []
     const imageable = catalog.filter((s) => s.gen_image).map((s) => s.site_id)
     // 跑任务默认站：config ∩ 支持生图；完整列表给 UI 灰显
@@ -255,7 +261,7 @@ async function handleApi(res, url, outputDir, cfg) {
       : imageable
     sendJson(res, 200, {
       output_dir: outputDir,
-      output_dir_display: path.relative(ROOT, outputDir) || outputDir,
+      output_dir_display: displayPath(paths.mawHome, outputDir),
       sites,
       sites_all: catalog,
       kinds: cfg?.run?.kinds || ['image'],
@@ -312,15 +318,16 @@ async function handlePublic(res, url) {
 }
 
 async function main() {
-  const cfg = await loadConfig()
-  const outputDir = resolveOutputDir(cfg)
+  const paths = resolvePaths()
+  const cfg = await loadConfig(paths)
+  const outputDir = resolveOutputDir(cfg, paths)
   await fsp.mkdir(outputDir, { recursive: true })
 
   const server = http.createServer(async (req, res) => {
     try {
       const url = new URL(req.url || '/', `http://${req.headers.host || '127.0.0.1'}`)
       if (url.pathname.startsWith('/api')) {
-        if (await handleApi(res, url, outputDir, cfg)) return
+        if (await handleApi(res, url, outputDir, cfg, paths)) return
         sendJson(res, 404, { error: 'api not found' })
         return
       }
@@ -335,7 +342,8 @@ async function main() {
 
   server.listen(PORT, '127.0.0.1', () => {
     console.log(`workbench  http://127.0.0.1:${PORT}`)
-    console.log(`output.dir  ${outputDir}`)
+    console.log(`mode       ${paths.mode} (${paths.mawHome})`)
+    console.log(`output.dir ${outputDir}`)
   })
 }
 

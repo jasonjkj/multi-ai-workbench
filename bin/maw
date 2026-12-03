@@ -1,0 +1,29 @@
+#!/usr/bin/env bash
+# multi-ai-workbench 唯一入口
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+CMD="${1:-help}"
+if [ $# -gt 0 ]; then shift; fi
+
+case "$CMD" in
+  paths)
+    exec node "$ROOT/scripts/lib/paths.mjs" "$@"
+    ;;
+  help|-h|--help)
+    cat <<EOF
+用法：maw <command>
+
+命令：
+  paths [--json]   输出安装包 / 运行时路径（Phase 0）
+  ask              机械问答执行器（Phase 1 接入）
+  web              看板（Phase 3 接入）
+  bootstrap        环境检查与初始化（Phase 2 接入）
+EOF
+    ;;
+  *)
+    echo "maw: 未知命令 '$CMD'" >&2
+    echo "运行 'maw help' 查看可用命令" >&2
+    exit 2
+    ;;
+esac
